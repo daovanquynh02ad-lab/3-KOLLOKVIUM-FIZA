@@ -2,485 +2,1520 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Тренажер Патана: Ультиматум</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta name="format-detection" content="telephone=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
+    <title>3 КОЛЛОКВИУМ ФИЗИОЛОГИЯ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        :root {
+            /* --- ЦВЕТОВАЯ ПАЛИТРА (СВЕТЛАЯ) --- */
+            --bg-body: #F2F2F7;
+            --bg-gradient: radial-gradient(circle at 10% 20%, rgb(239, 246, 255) 0%, rgb(255, 255, 255) 90%);
+            
+            --card-bg: rgba(255, 255, 255, 0.75);
+            --card-border: rgba(255, 255, 255, 0.8);
+            --glass-blur: blur(20px);
+            
+            --text-primary: #1C1C1E;
+            --text-secondary: #8E8E93;
+            
+            --accent: #007AFF;
+            --accent-gradient: linear-gradient(135deg, #007AFF 0%, #0056b3 100%);
+            --accent-glow: 0 8px 20px rgba(0, 122, 255, 0.3);
+            
+            --success: #34C759;
+            --success-gradient: linear-gradient(135deg, #34C759 0%, #248a3d 100%);
+            --success-bg: rgba(52, 199, 89, 0.15);
+            
+            --error: #FF3B30;
+            --error-gradient: linear-gradient(135deg, #FF3B30 0%, #c92a21 100%);
+            --error-bg: rgba(255, 59, 48, 0.1);
+            
+            --border: rgba(0, 0, 0, 0.08);
+            --shadow-sm: 0 4px 12px rgba(0,0,0,0.03);
+            --shadow-lg: 0 15px 35px rgba(0,0,0,0.08), 0 5px 15px rgba(0,0,0,0.04);
+            
+            --font: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --radius-sm: 12px;
+        }
+
+        [data-theme="dark"] {
+            /* --- ЦВЕТОВАЯ ПАЛИТРА (ТЕМНАЯ) --- */
+            --bg-body: #000000;
+            --bg-gradient: radial-gradient(circle at 50% 50%, #1a1a1a 0%, #000000 100%);
+            
+            --card-bg: rgba(28, 28, 30, 0.65);
+            --card-border: rgba(255, 255, 255, 0.1);
+            
+            --text-primary: #FFFFFF;
+            --text-secondary: #98989D;
+            
+            --accent: #0A84FF;
+            --accent-gradient: linear-gradient(135deg, #0A84FF 0%, #0055ff 100%);
+            --accent-glow: 0 8px 25px rgba(10, 132, 255, 0.4);
+
+            --success-bg: rgba(48, 209, 88, 0.2);
+            --error-bg: rgba(255, 69, 58, 0.2);
+            
+            --border: rgba(255, 255, 255, 0.12);
+            --shadow-sm: 0 4px 12px rgba(0,0,0,0.3);
+            --shadow-lg: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; outline: none; }
         
+        button, .option, input, a { touch-action: manipulation; font-family: var(--font); }
+        
+        html { height: 100%; overscroll-behavior: none; }
+
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: #0f172a; /* slate-900 */
-            color: #f8fafc; /* slate-50 */
-            -webkit-tap-highlight-color: transparent;
+            font-family: var(--font);
+            background: var(--bg-body);
+            background-image: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            height: 100vh;
+            height: 100dvh; 
+            overflow: hidden; 
+            display: flex;
+            flex-direction: column;
+            transition: color 0.3s ease, background-color 0.3s ease;
         }
 
-        .option-btn {
-            transition: all 0.2s ease;
+        /* Красивый скроллбар */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--text-secondary); border-radius: 10px; opacity: 0.2; }
+        
+        .main-scroll-area {
+            flex: 1;
+            overflow-y: auto; 
+            overflow-x: hidden;
+            padding: 20px; 
+            padding-bottom: 120px; /* Место под плавающий футер */
+            -webkit-overflow-scrolling: touch;
+            width: 100%;
+            max-width: 600px; /* Чуть уже для эстетики */
+            margin: 0 auto;
+        }
+
+        /* --- ОБЩИЕ КОМПОНЕНТЫ --- */
+        .glass-panel {
+            background: var(--card-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--card-border);
+            box-shadow: var(--shadow-lg);
+            border-radius: var(--radius-lg);
+        }
+
+        /* --- ЭКРАНЫ --- */
+        .screen {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+            animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .screen.active { display: flex; }
+        
+        /* --- СТАРТОВЫЙ ЭКРАН --- */
+        .start-header {
+            margin: 30px 0 40px 0;
+            text-align: center;
+        }
+        .start-header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            /* Fallback color if gradient fails */
+            color: var(--accent); 
+            margin-bottom: 12px;
+            letter-spacing: -1px;
+            line-height: 1.1;
+        }
+        .start-header p {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            font-weight: 500;
         }
         
-        .option-btn:active {
-            transform: scale(0.98);
+        .topic-selector {
+            padding: 20px;
+            margin-bottom: 25px;
         }
-
-        .correct-answer {
-            background-color: #059669 !important; /* emerald-600 */
-            border-color: #047857 !important;
-            color: white !important;
+        .topic-selector h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            padding-left: 5px;
+            opacity: 0.9;
         }
-
-        .wrong-answer {
-            background-color: #e11d48 !important; /* rose-600 */
-            border-color: #be123c !important;
-            color: white !important;
+        .topic-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .topic-choice {
+            display: flex;
+            align-items: center;
+            padding: 14px 16px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+            font-weight: 600;
+            font-size: 1rem;
+            background: rgba(128, 128, 128, 0.05);
+            border: 1px solid transparent;
+        }
+        .topic-choice:hover {
+            background: rgba(128, 128, 128, 0.1);
+            transform: translateY(-1px);
+        }
+        .topic-choice:active { transform: scale(0.98); }
+        
+        /* Кастомный чекбокс */
+        .topic-choice input {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border: 2px solid var(--text-secondary);
+            border-radius: 6px;
+            margin-right: 15px;
+            position: relative;
+            transition: all 0.2s;
+            background: transparent;
+        }
+        .topic-choice input:checked {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+        .topic-choice input:checked::after {
+            content: '\f00c';
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            color: white;
+            font-size: 12px;
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
         }
         
-        .disabled-btn {
-            opacity: 0.7;
-            pointer-events: none;
+        .select-all-btn {
+            background: none;
+            border: none;
+            color: var(--accent);
+            font-weight: 700;
+            cursor: pointer;
+            padding: 12px;
+            font-size: 0.95rem;
+            margin-top: 5px;
+            opacity: 0.8;
+            transition: opacity 0.2s;
         }
+        .select-all-btn:hover { opacity: 1; }
 
-        .explanation-enter {
-            animation: slideDown 0.3s ease forwards;
+        .start-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
         }
+        .menu-btn {
+            padding: 18px 24px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            background: var(--card-bg); /* Fallback */
+            background: rgba(255,255,255,0.5);
+            backdrop-filter: blur(10px);
+            color: var(--text-primary);
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        [data-theme="dark"] .menu-btn { background: rgba(44, 44, 46, 0.6); }
 
-        @keyframes slideDown {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
+        .menu-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+        .menu-btn:active { transform: scale(0.96); }
+        
+        .menu-btn.primary {
+            background: var(--accent-gradient);
+            color: white;
+            box-shadow: var(--accent-glow);
+            border: none;
+        }
+        .menu-btn.danger {
+            background: var(--error-bg);
+            color: var(--error);
+            border: 1px solid rgba(255, 59, 48, 0.2);
         }
         
-        /* Скроллбар для эстетики */
-        ::-webkit-scrollbar {
-            width: 6px;
+        .menu-btn i {
+            width: 24px;
+            text-align: center;
+            font-size: 1.2rem;
+            opacity: 0.8;
         }
-        ::-webkit-scrollbar-track {
-            background: #1e293b;
+        .menu-btn.primary i { opacity: 1; color: white; }
+
+        /* Верхняя панель */
+        .top-settings {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
         }
-        ::-webkit-scrollbar-thumb {
-            background: #475569;
+        .top-controls-group {
+            display: flex;
+            gap: 12px;
+            margin-left: auto; 
+        }
+        .icon-btn {
+            background: rgba(128, 128, 128, 0.1);
+            backdrop-filter: blur(5px);
+            border: 1px solid transparent;
+            color: var(--text-primary);
+            cursor: pointer;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .icon-btn:hover { background: rgba(128, 128, 128, 0.2); transform: scale(1.05); }
+        .icon-btn:active { transform: scale(0.9); }
+        
+        /* Прогресс бар */
+        .progress-container {
+            flex: 1;
+            margin-right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .progress-text {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .progress-bar-bg {
+            height: 8px;
+            background: rgba(128, 128, 128, 0.2);
             border-radius: 10px;
+            overflow: hidden;
+            position: relative;
         }
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--accent-gradient);
+            width: 0%;
+            border-radius: 10px;
+            transition: width 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 0 10px rgba(0, 122, 255, 0.5);
+        }
+
+        /* --- ЭКРАН ТЕСТА --- */
+        .quiz-card {
+            padding: 30px 25px;
+            width: 100%;
+            margin-top: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .quiz-content-wrapper {
+            /* Обертка для анимации контента внутри карточки */
+            width: 100%;
+        }
+        
+        .q-id {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.9;
+        }
+        .q-title {
+            font-size: 1.4rem;
+            font-weight: 800;
+            line-height: 1.35;
+            margin-bottom: 35px;
+            color: var(--text-primary);
+        }
+        
+        .options-list { display: flex; flex-direction: column; gap: 14px; }
+        
+        .option {
+            background: transparent; 
+            border: 2px solid var(--border); 
+            padding: 18px 20px; 
+            border-radius: var(--radius-md); 
+            cursor: pointer;
+            font-size: 1.05rem; 
+            font-weight: 500; 
+            line-height: 1.4; 
+            transition: all 0.2s; 
+            display: flex; 
+            align-items: flex-start; 
+            gap: 16px; 
+            user-select: none;
+            position: relative;
+        }
+        
+        .option:hover:not(.disabled) {
+            background: rgba(128, 128, 128, 0.03);
+            border-color: var(--text-secondary);
+        }
+        
+        .option:active:not(.disabled) { transform: scale(0.98); }
+
+        .option-marker {
+            width: 26px; height: 26px; 
+            border-radius: 50%; 
+            border: 2px solid var(--border);
+            flex-shrink: 0; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            margin-top: 2px;
+            background: var(--card-bg);
+        }
+        .option-marker i { font-size: 14px; color: white; opacity: 0; transition: 0.2s; }
+
+        /* Состояния ответов */
+        .option.selected:not(.disabled) { 
+            border-color: var(--accent); 
+            background: rgba(0, 122, 255, 0.08); 
+        }
+        .option.selected:not(.disabled) .option-marker { 
+            background: var(--accent); 
+            border-color: var(--accent); 
+            transform: scale(1.1);
+        }
+        .option.selected:not(.disabled) .option-marker i { opacity: 1; content: '\f00c'; font-family: "Font Awesome 6 Free"; font-weight: 900; }
+
+        .option.correct { 
+            background: var(--success-bg); 
+            border-color: var(--success); 
+            color: var(--text-primary); 
+        }
+        .option.correct .option-marker { 
+            background: var(--success); 
+            border-color: var(--success); 
+            transform: scale(1.1);
+        }
+        .option.correct .option-marker i { opacity: 1; content: '\f00c'; font-family: "Font Awesome 6 Free"; font-weight: 900; }
+        
+        .option.incorrect { 
+            background: var(--error-bg); 
+            border-color: var(--error); 
+            color: var(--text-primary); 
+        }
+        .option.incorrect .option-marker { 
+            background: var(--error); 
+            border-color: var(--error); 
+            transform: scale(1.1);
+        }
+        .option.incorrect .option-marker i { opacity: 1; content: '\f00d'; font-family: "Font Awesome 6 Free"; font-weight: 900; }
+
+        .option.missed { 
+            border: 2px dashed var(--success); 
+            opacity: 0.7; 
+        }
+        .option.disabled { cursor: default; }
+
+        /* --- ПЛАВАЮЩИЙ ФУТЕР --- */
+        .quiz-footer {
+            position: fixed; 
+            bottom: 25px; 
+            left: 20px; 
+            right: 20px; 
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            pointer-events: none; /* Чтобы клики проходили сквозь пустые места */
+        }
+
+        .footer-inner {
+            width: 100%;
+            max-width: 500px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 12px 16px;
+            border-radius: 24px;
+            border: 1px solid var(--card-border);
+            box-shadow: var(--shadow-lg);
+            pointer-events: auto;
+            transition: transform 0.3s;
+        }
+
+        .controls { display: flex; gap: 12px; width: 100%; }
+        
+        .nav-btn {
+            width: 50px;
+            height: 50px; 
+            border-radius: 18px; 
+            border: none; 
+            cursor: pointer; 
+            font-size: 1.2rem;
+            display: flex; align-items: center; justify-content: center; 
+            background: rgba(128, 128, 128, 0.08); 
+            color: var(--text-primary);
+            transition: all 0.2s;
+        }
+        .nav-btn:hover:not(:disabled) { background: rgba(128, 128, 128, 0.15); transform: translateY(-2px); }
+        .nav-btn:active:not(:disabled) { transform: scale(0.9); }
+        .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+        
+        .action-btn {
+            flex: 1;
+            height: 50px; 
+            border-radius: 18px; 
+            border: none; 
+            cursor: pointer; 
+            font-weight: 700; 
+            font-size: 1.1rem; 
+            color: white;
+            background: var(--accent-gradient); 
+            box-shadow: var(--accent-glow);
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            letter-spacing: 0.5px;
+        }
+        .action-btn:disabled { 
+            background: var(--text-secondary); 
+            box-shadow: none; 
+            opacity: 0.3; 
+            transform: none; 
+            cursor: default;
+        }
+        .action-btn.correct { background: var(--success-gradient); box-shadow: 0 5px 20px rgba(52, 199, 89, 0.4); }
+        .action-btn.incorrect { background: var(--error-gradient); box-shadow: 0 5px 20px rgba(255, 59, 48, 0.4); }
+        
+        .action-btn:active:not(:disabled) { transform: scale(0.95); }
+
+        /* --- РЕЗУЛЬТАТЫ --- */
+        .stat-box { 
+            background: rgba(128, 128, 128, 0.05); 
+            border: 1px solid var(--border); 
+            padding: 20px; 
+            border-radius: var(--radius-md); 
+            text-align: center; 
+        }
+        .stat-val { font-size: 2.2rem; font-weight: 800; margin-bottom: 5px; }
+        .stat-label { font-size: 0.95rem; font-weight: 600; color: var(--text-secondary); }
+        .stat-val.correct { color: var(--success); }
+        .stat-val.error { color: var(--error); }
+        
+        /* АНИМАЦИИ */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        .anim-slide-in { animation: slideInRight 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+        .anim-shake { animation: shake 0.3s ease-in-out; }
+
     </style>
 </head>
-<body class="min-h-screen flex items-center justify-center p-4">
+<body>
 
-    <div id="app" class="w-full max-w-md bg-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col h-[90vh] max-h-[800px]">
-        
-        <!-- Стартовый экран -->
-        <div id="start-screen" class="flex-1 flex flex-col items-center justify-center p-8 text-center">
-            <div class="w-20 h-20 bg-violet-600 rounded-full flex items-center justify-center mb-6 shadow-[0_0_30px_rgba(124,58,237,0.5)]">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
-                </svg>
-            </div>
-            <h1 class="text-3xl font-bold mb-2">Патан: Ультиматум</h1>
-            <p class="text-slate-400 mb-8 text-sm">30 жестких вопросов. Дистрофии, пигменты, некроз, инфаркты. Все маркеры для стоматологов внутри.</p>
-            <button onclick="startQuiz()" class="w-full py-4 bg-gradient-to-r from-violet-600 to-indigo-600 rounded-xl font-bold text-lg shadow-lg hover:from-violet-500 hover:to-indigo-500 transition-all active:scale-95">
-                Начать диктант
-            </button>
-        </div>
+    <div class="main-scroll-area">
 
-        <!-- Экран вопросов -->
-        <div id="quiz-screen" class="hidden flex-1 flex flex-col h-full">
-            <!-- Header & Progress -->
-            <div class="p-4 bg-slate-900 border-b border-slate-700">
-                <div class="flex justify-between items-center mb-2">
-                    <span id="question-counter" class="text-sm font-semibold text-violet-400">Вопрос 1/30</span>
-                    <span id="score-display" class="text-sm font-semibold text-emerald-400">Счет: 0</span>
-                </div>
-                <div class="w-full bg-slate-700 rounded-full h-1.5">
-                    <div id="progress-bar" class="bg-gradient-to-r from-violet-500 to-indigo-500 h-1.5 rounded-full" style="width: 0%"></div>
+        <!-- START SCREEN -->
+        <div id="start-screen" class="screen active">
+            <div class="top-settings">
+                <div style="width: 44px"></div> <!-- Spacer to balance layout -->
+                <div class="top-controls-group">
+                    <a href="https://t.me/stewonly" target="_blank" class="icon-btn" aria-label="Telegram">
+                        <i class="fab fa-telegram-plane"></i>
+                    </a>
+                    <button class="icon-btn theme-toggle" onclick="toggleTheme()" id="theme-toggle-btn-start">
+                        <i class="fas fa-moon"></i>
+                    </button>
                 </div>
             </div>
-
-            <!-- Scrollable Content -->
-            <div class="flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col">
-                <h2 id="question-text" class="text-xl font-semibold mb-6 leading-snug">Текст вопроса</h2>
-                
-                <div id="options-container" class="space-y-3 flex-1">
-                    <!-- Кнопки с вариантами будут генерироваться здесь -->
-                </div>
-
-                <!-- Блок с объяснением (скрыт по умолчанию) -->
-                <div id="explanation-box" class="hidden mt-6 p-4 bg-slate-700/50 border border-slate-600 rounded-xl explanation-enter">
-                    <div class="flex items-start gap-3">
-                        <div id="explanation-icon" class="mt-0.5"></div>
+            <div class="start-header">
+                <h1>ФИЗИОЛОГИЯ<br><span style="font-size: 0.6em; opacity: 0.7; font-weight: 600;">КОЛЛОКВИУМ 3</span></h1>
+                <p>Тренажер по вопросам 902-1456</p>
+            </div>
+            
+            <div class="glass-panel topic-selector">
+                <h3>ВЫБЕРИТЕ ТЕМЫ</h3>
+                <div class="topic-list" id="topic-list"></div>
+                <button class="select-all-btn" onclick="toggleSelectAll(this)">Выбрать все</button>
+            </div>
+            
+            <div class="start-controls">
+                <div id="resume-block" style="display:none; width: 100%;">
+                    <button class="menu-btn primary" onclick="startQuiz('resume')">
+                        <i class="fas fa-play"></i>
                         <div>
-                            <h3 id="explanation-title" class="font-bold text-sm mb-1"></h3>
-                            <p id="explanation-text" class="text-sm text-slate-300 leading-relaxed"></p>
+                            <div>Продолжить</div>
+                            <div style="font-size: 0.8em; opacity: 0.8; font-weight: 400;">Сохраненная попытка</div>
                         </div>
-                    </div>
+                    </button>
                 </div>
-            </div>
-
-            <!-- Footer area for Next button -->
-            <div class="p-4 bg-slate-900 border-t border-slate-700">
-                <button id="next-btn" onclick="nextQuestion()" class="hidden w-full py-4 bg-violet-600 rounded-xl font-bold text-lg shadow-lg hover:bg-violet-500 transition-all active:scale-95">
-                    Следующий вопрос
+                <button class="menu-btn danger" id="mistakes-btn-start" style="display:none;" onclick="startQuiz('mistakes')">
+                    <i class="fas fa-bug"></i> &nbsp; Работа над ошибками (<span id="mistakes-count">0</span>)
+                </button>
+                <button class="menu-btn" onclick="startQuiz('new')">
+                    <i class="fas fa-redo"></i> &nbsp; Начать заново (по порядку)
+                </button>
+                <button class="menu-btn" onclick="startQuiz('shuffle')">
+                    <i class="fas fa-random"></i> &nbsp; Случайный порядок
                 </button>
             </div>
         </div>
 
-        <!-- Экран результатов -->
-        <div id="result-screen" class="hidden flex-1 flex flex-col items-center justify-center p-8 text-center">
-            <div id="result-emoji" class="text-6xl mb-4">🏆</div>
-            <h2 class="text-3xl font-bold mb-2">Тест завершен!</h2>
-            <p class="text-slate-400 mb-6">Твой результат:</p>
-            <div class="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-emerald-400 mb-2">
-                <span id="final-score">0</span> / 30
+        <!-- QUIZ SCREEN -->
+        <div id="quiz-screen" class="screen">
+            <div class="top-settings" style="margin-bottom: 10px;">
+                <div class="progress-container">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                        <span class="progress-text" id="mode-label">ТЕСТ</span>
+                        <span class="progress-text" id="progress-text"></span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="progress-bar"></div>
+                    </div>
+                </div>
+                
+                <div class="top-controls-group">
+                    <button class="icon-btn theme-toggle" onclick="toggleTheme()" id="theme-toggle-btn-quiz">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                </div>
             </div>
-            <p id="result-message" class="text-sm text-slate-300 mb-8 px-4"></p>
-            
-            <button onclick="restartQuiz()" class="w-full py-4 border-2 border-slate-600 rounded-xl font-bold text-lg hover:bg-slate-700 transition-all active:scale-95">
-                Пройти еще раз
-            </button>
+
+            <div class="glass-panel quiz-card" id="question-card">
+                <div class="quiz-content-wrapper" id="quiz-content">
+                    <div class="q-id" id="q-id-display">Раздел</div>
+                    <div class="q-title" id="q-text">Загрузка...</div>
+                    <div class="options-list" id="options-list"></div>
+                </div>
+            </div>
         </div>
+
+        <!-- RESULT SCREEN -->
+        <div id="result-screen" class="screen">
+             <div class="start-header" style="margin-top: 60px;">
+                <h1 id="result-title">Тест завершен!</h1>
+                <div style="font-size: 4rem; font-weight: 800; background: var(--accent-gradient); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: var(--accent); margin: 10px 0;">
+                    <span id="final-score">0%</span>
+                </div>
+            </div>
+            
+            <div class="glass-panel" style="padding: 20px; margin-bottom: 30px;">
+                <div class="result-stats" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="stat-box">
+                        <div class="stat-val correct" id="correct-val">0</div>
+                        <div class="stat-label">Верно</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-val error" id="error-val">0</div>
+                        <div class="stat-label">Ошибки</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="start-controls">
+                 <button class="menu-btn danger" id="mistakes-btn-end" onclick="startQuiz('mistakes')" style="display:none">
+                    <i class="fas fa-bug"></i> &nbsp; Работа над ошибками
+                </button>
+                <button class="menu-btn" onclick="goHome()">
+                    <i class="fas fa-home"></i> &nbsp; В главное меню
+                </button>
+            </div>
+        </div>
+
     </div>
 
+    <!-- FOOTER -->
+    <div class="quiz-footer" id="quiz-footer" style="display: none;">
+        <div class="footer-inner">
+             <div class="controls">
+                <button class="nav-btn" id="home-btn" onclick="goHome()"><i class="fas fa-home"></i></button>
+                <button class="nav-btn" id="prev-btn" onclick="prevQ()"><i class="fas fa-chevron-left"></i></button>
+                <button class="action-btn" id="main-btn" onclick="handleMainClick()">Ответить</button>
+                <button class="nav-btn" id="next-btn" onclick="nextQ()"><i class="fas fa-chevron-right"></i></button>
+            </div>
+        </div>
+    </div>
+    
     <script>
-        // Полная база всех вопросов на основе предоставленного материала
-        const questions = [
-            // --- ОЖИРЕНИЕ И МИНЕРАЛЫ ---
-            {
-                question: "Как называется заболевание, при котором наблюдается местное скопление жировой ткани в виде болезненных узлов?",
-                options: ["Синдром Маделунга", "Болезнь Деркума", "Синдром Лоренца-Муна-Бидля", "Болезнь Гирке"],
-                correct: 1,
-                explanation: "Болезнь Деркума характеризуется образованием болезненных жировых узлов. Синдром Маделунга — это массивная жировая шея."
-            },
-            {
-                question: "В головном мозге после влажного некроза макрофаги фагоцитировали мертвую ткань, и на этом месте образовалась киста. Какой это тип ожирения?",
-                options: ["Вакатное", "Алиментарное", "Резорбтивное", "Дисгормональное"],
-                correct: 2,
-                explanation: "Резорбтивное ожирение возникает, когда макрофаги фагоцитируют некротический распад, превращаясь в 'зернистые шары' (клетки, набитые жиром)."
-            },
-            {
-                question: "У пациента множественные переломы костей, уровень кальция в крови резко повышен. На вскрытии обнаружено отложение солей кальция в слизистой желудка, легких и почках. Какой это вид кальциноза?",
-                options: ["Дистрофический", "Метаболический", "Метастатический", "Оссификация"],
-                correct: 2,
-                explanation: "Метастатический кальциноз развивается при системной гиперкальциемии. Кальций вымывается из костей и оседает в здоровых органах с высоким (щелочным) pH."
-            },
-            {
-                question: "Какой процесс является профильным стоматологическим маркером дистрофического кальциноза (петрификации)?",
-                options: ["Камни в слюнных железах", "Обызвествление радикулярной кисты", "Коричневое окрашивание зубов", "Пигментация слизистой рта"],
-                correct: 1,
-                explanation: "Обызвествление радикулярной кисты — классический пример дистрофического кальциноза (петрификации), когда кальций оседает в мертвой ткани при нормальном уровне кальция в крови."
-            },
-            {
-                question: "У ребенка 1 года наблюдается размягчение костей черепа ('олимпийский лоб'), рахитические 'четки' на ребрах и Х-образная деформация ног. Чего не хватает организму?",
-                options: ["Кальцитонина", "Паратгормона", "Витамина D", "Железа"],
-                correct: 2,
-                explanation: "Это классическая клиническая картина рахита, который развивается из-за дефицита витамина D (нарушение минерализации костей)."
-            },
-            // --- ПИГМЕНТЫ (ЭНДОГЕННЫЕ) ---
-            {
-                question: "Какой из нормальных гемоглобиногенных пигментов НЕ содержит железа?",
-                options: ["Ферритин", "Гемосидерин", "Билирубин", "Гематин"],
-                correct: 2,
-                explanation: "Билирубин — желтый пигмент, который образуется из гема при потере им железа и развертывании тетрапирольного кольца. Ферритин и гемосидерин железо содержат."
-            },
-            {
-                question: "У пациента открылось язвенное кровотечение в желудке. Кал приобрел черный цвет (мелена). Какой пигмент образовался в желудке?",
-                options: ["Гематоидин", "Солянокислый гематин (гематин-хлорид)", "Гемомеланин", "Гемосидерин"],
-                correct: 1,
-                explanation: "Кровь взаимодействует с соляной кислотой и ферментами желудка, образуя гематин-хлорид, который имеет черный цвет."
-            },
-            {
-                question: "Где образуется гематоидин (оранжевые кристаллы без железа)?",
-                options: ["В кровотоке при гемолизе", "В слизистой желудка", "В самом центре старых гематом", "В макрофагах печени"],
-                correct: 2,
-                explanation: "Гематоидин является аналогом билирубина (не содержит железа) и образуется при внесосудистом гемолизе глубоко в центре гематом, куда нет доступа кислороду."
-            },
-            {
-                question: "Назовите абсолютный стоматологический маркер МЕСТНОГО гемосидероза:",
-                options: ["Ржавая киста в головном мозге", "Центральная гигантоклеточная гранулема костей челюсти", "Гангренозный стоматит", "Обызвествление пульпы"],
-                correct: 1,
-                explanation: "Центральная гигантоклеточная гранулема челюсти — это очаг скопления макрофагов, нагруженных гемосидерином после кровоизлияния в кость."
-            },
-            {
-                question: "У ребенка обнаружены зубы коричневого цвета и светобоязнь. Какое нарушение обмена пигментов это вызывает?",
-                options: ["Гемохроматоз", "Меланодермия", "Врожденная эритропоэтическая порфирия", "Желтуха"],
-                correct: 2,
-                explanation: "При врожденной порфирии предшественники гема (порфирины) накапливаются в твердых тканях (костях и зубах), окрашивая их в коричневый цвет."
-            },
-            {
-                question: "Во время операции хирург случайно наложил лигатуру (перевязал) общий желчный проток. Какая желтуха разовьется у пациента?",
-                options: ["Надпеченочная (гемолитическая)", "Печеночная (паренхиматозная)", "Подпеченочная (механическая)", "Ложная желтуха"],
-                correct: 2,
-                explanation: "Это механическое препятствие оттоку желчи. Завод (печень) работает, но труба на выход перекрыта."
-            },
-            {
-                question: "Какой пигмент называют «пигментом изнашивания», который накапливается при бурой атрофии сердца и печени у истощенных больных?",
-                options: ["Гемосидерин", "Липофусцин", "Меланин", "Цероид"],
-                correct: 1,
-                explanation: "Липофусцин (липидогенный пигмент) накапливается в стареющих или атрофирующихся клетках, которые не могут переварить собственные липидные остатки."
-            },
-            {
-                question: "У пациента после перенесенного сифилиса на коже появились локальные депигментированные (белые) участки. Как называется этот процесс?",
-                options: ["Витилиго", "Альбинизм", "Лейкодерма", "Меланодермия"],
-                correct: 2,
-                explanation: "Лейкодерма — локальная гипопигментация, возникающая строго после перенесенных инфекций (лепра, сифилис). При витилиго пятна имеют темный кант, а альбинизм — врожденное отсутствие фермента."
-            },
-            // --- АПОПТОЗ И НЕКРОЗ ---
-            {
-                question: "Какой признак является абсолютным маркером АПОПТОЗА, отличающим его от некроза?",
-                options: ["Отек клетки", "Разрыв клеточной мембраны", "Полное отсутствие воспалительной реакции", "Гнойное расплавление"],
-                correct: 2,
-                explanation: "Апоптоз — это тихое самоубийство клетки. Она аккуратно распадается на тельца, которые съедают соседи, не привлекая иммунную систему."
-            },
-            {
-                question: "У пациента с красным плоским лишаем в слизистой оболочке рта обнаружены коллоидные тельца Сиватта. Это проявление:",
-                options: ["Гангрены", "Апоптоза", "Коагуляционного некроза", "Дистрофического кальциноза"],
-                correct: 1,
-                explanation: "Тельца Сиватта в слизистой рта и тельца Каунсильмена в печени (при гепатите) — это классические примеры патологического апоптоза."
-            },
-            {
-                question: "Какова правильная последовательность изменений ядра при некрозе?",
-                options: ["Кариолизис -> Кариопикноз -> Кариорексис", "Кариорексис -> Кариолизис -> Кариопикноз", "Кариопикноз -> Кариорексис -> Кариолизис", "Маргинация -> Сморщивание -> Распад"],
-                correct: 2,
-                explanation: "Сначала ядро сморщивается (кариопикноз), затем разрывается на глыбки (кариорексис), и в конце полностью растворяется (кариолизис)."
-            },
-            {
-                question: "У больного брюшным тифом обнаружен некроз прямых мышц живота. Какое у него авторское название?",
-                options: ["Творожистый (Казеозный)", "Восковидный (Ценкеровский)", "Фибриноидный", "Стеатонекроз"],
-                correct: 1,
-                explanation: "Ценкеровский некроз — это специфический вид коагуляционного (сухого) некроза, поражающий прямые мышцы живота при тяжелых инфекциях."
-            },
-            {
-                question: "Для каких заболеваний характерен творожистый (казеозный) некроз?",
-                options: ["Острый панкреатит и холецистит", "Туберкулез, сифилис, лепра", "Инфаркт миокарда и инсульт", "Красный плоский лишай"],
-                correct: 1,
-                explanation: "Казеозный некроз (сухой, крошащийся) — строгий маркер специфического воспаления: туберкулеза, сифилиса, лепры и лимфогранулематоза."
-            },
-            {
-                question: "Типичным органом для развития колликвационного (влажного) некроза является:",
-                options: ["Сердце", "Почка", "Головной мозг", "Селезенка"],
-                correct: 2,
-                explanation: "В головном мозге много жидкости и липидов, поэтому ишемический инфаркт там всегда протекает по типу влажного некроза (очаг серого размягчения)."
-            },
-            {
-                question: "Почему ткани при гангрене приобретают характерный черно-бурый цвет?",
-                options: ["Из-за скопления меланина", "Из-за отложения липофусцина", "Из-за образования сульфида железа", "Из-за действия соляной кислоты"],
-                correct: 2,
-                explanation: "При контакте мертвой ткани с внешней средой, сероводород (от бактерий/воздуха) соединяется с железом из разрушенных эритроцитов, образуя черный сульфид железа."
-            },
-            {
-                question: "Как называется редкая влажная гангрена тканей щечной области (часто у истощенных детей после кори), приводящая к перфорации щеки?",
-                options: ["Секвестр", "Нома (гангренозный стоматит)", "Газовая гангрена", "Лейкодерма"],
-                correct: 1,
-                explanation: "Нома начинается с пузырька на десне, затем влажный некроз переходит на щеку и пробивает её насквозь. Смерть наступает от пневмонии или сепсиса."
-            },
-            {
-                question: "При огнестрельном ранении ноги развился отек, а при надавливании на кожу слышен хруст (крепитация). Что это?",
-                options: ["Газовая гангрена", "Сухая гангрена", "Влажная гангрена", "Пролежень"],
-                correct: 0,
-                explanation: "Крепитация возникает из-за пузырьков газа в тканях, которые вырабатывает анаэробная бактерия Clostridium Perfringens (возбудитель газовой гангрены)."
-            },
-            {
-                question: "На рентгене при остеомиелите челюсти виден участок мертвой кости, который не подвергается аутолизу. Как называется этот фрагмент?",
-                options: ["Петрификат", "Апоптозное тельце", "Секвестр", "Копролит"],
-                correct: 2,
-                explanation: "Секвестр — это мертвый кусок ткани (чаще костной), который длительно болтается в гнойном очаге и не растворяется."
-            },
-            // --- ИНФАРКТ ---
-            {
-                question: "Какое обязательное условие в архитектуре кровеносных сосудов необходимо для развития инфаркта?",
-                options: ["Наличие множества анастомозов", "Рассыпной тип ветвления", "Наличие артерии функционально-конечного типа", "Венозный застой"],
-                correct: 2,
-                explanation: "Инфаркт возникает только там, где нет запасных путей кровотока (коллатералей). Если тромб перекроет функционально-конечную артерию, ткань неминуемо погибнет."
-            },
-            {
-                question: "В каких органах развивается БЕЛЫЙ инфаркт (конической формы)?",
-                options: ["Селезенка и почка", "Сердце и мозг", "Легкое и кишечник", "Печень и матка"],
-                correct: 0,
-                explanation: "В селезенке и почке магистральный тип сосудов (дает клиновидную форму) и почти нет коллатералей, поэтому кровь не поступает вообще (белый цвет)."
-            },
-            {
-                question: "Почему в легком и кишечнике развивается КРАСНЫЙ (геморрагический) инфаркт?",
-                options: ["Из-за разрыва стенки органа", "Из-за наличия двойного кровоснабжения и венозного застоя", "Из-за высокого давления в аорте", "Из-за образования сульфида железа"],
-                correct: 1,
-                explanation: "Ткань умирает от недостатка артериальной крови, но обильно пропитывается кровью из других систем (двойное русло) на фоне венозного застоя."
-            },
-            {
-                question: "Инфаркт миокарда всегда имеет вид:",
-                options: ["Белый конической формы", "Красный неправильной формы", "Белый с геморрагическим ободком, неправильной формы", "Влажный очаг размягчения"],
-                correct: 2,
-                explanation: "Из-за рассыпного ветвления сосудов форма неправильная, а на периферии очага сосуды паретически расширяются, давая красный ободок вокруг белой зоны некроза."
-            },
-            {
-                question: "У пациента случился инфаркт. Через 20 дней у него происходит новый приступ с образованием свежего очага. Какой это инфаркт по времени?",
-                options: ["Острый", "Рецидивирующий", "Повторный", "Хронический"],
-                correct: 1,
-                explanation: "Правило 1 месяца: сердце рубцуется 1 месяц. Если новый инфаркт произошел в течение первого месяца — он рецидивирующий. Если позже — повторный."
-            },
-            {
-                question: "Пациент скончался через 12 часов после начала болей в сердце. Как на вскрытии найти очаг инфаркта (донекротическая стадия)?",
-                options: ["Найти очаг с красноватым поясом", "Провести пробу с теллуритом калия", "Увидеть зону миомаляции", "Найти разрыв миокарда"],
-                correct: 1,
-                explanation: "До 24 часов глазом некроз не виден. Теллурит калия — гистохимическая проба, показывающая исчезновение ферментативной активности в зоне ишемии."
-            },
-            {
-                question: "Через 4 недели после инфаркта миокарда у пациента развился пневмонит. Анализ крови показал наличие антител к антигенам собственной сердечной мышцы. Что это?",
-                options: ["Стерильный перикардит", "Тромбоэмболия легочной артерии", "Постинфарктный синдром Дресслера", "Кардиогенный шок"],
-                correct: 2,
-                explanation: "Синдром Дресслера — позднее аутоиммунное осложнение инфаркта, при котором организм начинает атаковать белки собственного мертвого сердца."
+        // --- БАЗА ДАННЫХ ВОПРОСОВ ---
+        var D={t1:{n:"1. Анатомия ЖКТ",q:[
+{i:902,q:"Укажите особенности, характерные для полого органа:",o:["имеет строму и паренхиму","имеет паренхиму и дольчатое строение","имеет внутреннюю полость и 3-х слойную стенку","имеет строму и внутреннюю полость"],c:[2]},
+{i:903,q:"Укажите особенности, характерные для паренхиматозного органа:",o:["имеет внутреннюю полость и 3-х слойную стенку","имеет паренхиму и дольчатое строение","имеет строму и паренхиму","имеет строму и внутреннюю полость"],c:[1,2]},
+{i:904,q:"К пищеварительной системе относятся:",o:["глотка","ротовая полость","желудок","носовая полость","гортань"],c:[0,1,2]},
+{i:905,q:"К пищеварительной системе относятся:",o:["тонкая кишка","селезенка","пищевод","гортань"],c:[0,2]},
+{i:906,q:"Полость рта ограничена:",o:["щеками, зубами, зевом, небом","щеками, губами, зевом, диафрагмой рта, небом (твердым и мягким)","щеками, губами, деснами с зубами","деснами с зубами, небом (твердым и мягким), диафрагмой рта"],c:[1]},
+{i:907,q:"Полость рта делится на отделы:",o:["собственно полость рта и преддверие рта","губы, полость рта и собственно полость рта","щечная область, полость рта и преддверие рта"],c:[0]},
+{i:908,q:"Секреторная функция в полости рта осуществляется",o:["только подъязычной слюнной железой","только поднижнечелюстной слюнной железой","малыми и большими слюнными железами","только околоушной слюнной железой"],c:[2]},
+{i:909,q:"Зев состоит из:",o:["задней стенки глотки","небные дужки и мягкое небо","пустого пространства","небных дужек, мягкого неба, корня языка"],c:[3]},
+{i:910,q:"Глотка состоит из:",o:["3-х частей","2-х частей","4-х частей"],c:[0]},
+{i:911,q:"Глотка состоит из:",o:["ротоглотки, носоглотки, гортани","ротоглотки, гортаноглотки, носоглотки","ротоглотки, гортаноглотки, зева","носоглотки, задней стенки, зева"],c:[1]},
+{i:912,q:"Пищевод –",o:["имеет четыре сужения","паренхиматозный орган","имеет три сужения","полый орган"],c:[2,3]},
+{i:913,q:"Мышечная оболочка пищевода состоит из:",o:["3-х слоев","4-х слоев","2-х слоев","1-го слоя"],c:[2]},
+{i:914,q:"Желудок состоит из:",o:["кардиальной части, дна, тела, привратниковой части","дна, тела, ампулы","дна, тела, шейки"],c:[0]},
+{i:915,q:"Стенка желудка состоит из следующих оболочек:",o:["мышечной","серозной","адвентициальной","слизистой"],c:[0,1,3]},
+{i:916,q:"Назовите слои мышечной оболочки желудка:",o:["круговой","косой","перистый","продольный"],c:[0,1,3]},
+{i:917,q:"Депонирующая функция желудка осуществляется его:",o:["привратниковой частью","дном","телом"],c:[1]},
+{i:918,q:"Какими клетками желудочных желез секретируются пепсины?",o:["париетальными","эндокринными","главными","добавочными"],c:[2]},
+{i:919,q:"Какими клетками желудочных желез секретируется соляная кислота?",o:["мукоцитами","обкладочными","добавочными","главными"],c:[1]},
+{i:920,q:"Какими клетками желудочных желез секретируется слизь?",o:["добавочными","главными","эндокринными","обкладочными"],c:[0]},
+{i:921,q:"Поджелудочная железа –",o:["полый орган","выделяет панкреатический сок","паренхиматозный орган","выделяет желчь"],c:[1,2]},
+{i:922,q:"В поджелудочной железе выделяют:",o:["головку","хвост","ножку","перешеек","тело"],c:[0,1,4]},
+{i:923,q:"Печень -",o:["паренхиматозный орган","полый орган","выделяет панкреатический сок","выделяет желчь"],c:[0,3]},
+{i:924,q:"В печени выделяют:",o:["призматическую и квадратную доли","переднюю и заднюю доли","левую и правую доли","верхнюю и нижнюю доли"],c:[2]},
+{i:925,q:"Структурно-функциональной единицей печени является:",o:["долька","нефрон","ацинус"],c:[0]},
+{i:926,q:"В желчном пузыре выделяют:",o:["хвост","дно","шейку","тело","ножку"],c:[1,2,3]},
+{i:927,q:"В состав желчи входят:",o:["холестерин","желчные кислоты","желчные пигменты","ферменты","холецистокинин"],c:[0,1,2]},
+{i:928,q:"Общий желчный проток формируется из:",o:["протока поджелудочной железы и общего печеночного протока","протока желчного пузыря и протока поджелудочной железы","протока поджелудочной железы и протока желчного пузыря","общего печеночного протока и протока желчного пузыря"],c:[3]},
+{i:929,q:"Общий желчный проток впадает в:",o:["двенадцатиперстную кишку","подвздошную кишку","тощую кишку","желчный пузырь"],c:[0]},
+{i:930,q:"Площадь всасывающей поверхности тонкой кишки увеличивается за счет:",o:["гаустр","полулунных складок","ворсинок"],c:[2]},
+{i:931,q:"Тонкая кишка состоит из:",o:["ампулы и канала","слепой кишки, ободочной кишки, прямой кишки","двенадцатиперстной кишки, тощей кишки, слепой кишки","двенадцатиперстной кишки, тощей кишки, подвздошной кишки"],c:[3]},
+{i:932,q:"Поперечно-полосатая мускулатура в пищеварительном тракте встречается в:",o:["верхней части пищевода","желудке","внутреннем сфинктере прямой кишки","наружном сфинктере прямой кишки","глотке"],c:[0,3,4]},
+{i:933,q:"Мышечная оболочка тонкой кишки состоит из:",o:["3-х слоев мышц","поперечно-полосатой мускулатуры","2-х слоев мышц","гладкой мускулатуры"],c:[2,3]},
+{i:934,q:"Укажите слои мышечной оболочки тонкой кишки:",o:["продольный","косой","круговой"],c:[0,2]},
+{i:935,q:"Толстая кишка состоит из:",o:["двенадцатиперстной кишки, сигмовидной кишки, слепой кишки","двенадцатиперстной кишки, тощей кишки, подвздошной кишки","слепой кишки, ободочной кишки, прямой кишки","тощей кишки, поперечно-ободочной кишки, прямой кишки"],c:[2]},
+{i:936,q:"Мышечная оболочка толстой кишки состоит из:",o:["3-х слоев мышц","2-х слоев мышц","гладкой мускулатуры","поперечно-полосатой мускулатуры"],c:[1,2]},
+{i:937,q:"Прямая кишка состоит из:",o:["сигмовидной кишки, подвздошной кишки","слепой кишки, ободочной кишки","тощей кишки, слепой кишки","ампулы и канала"],c:[3]},
+{i:938,q:"Ободочная кишка",o:["состоит из восходящей, поперечной, нисходящей, слепой кишок","состоит из восходящей, поперечной, нисходящей, сигмовидной кишок","относится к толстой кишке","относится к тонкой кишке"],c:[1,2]},
+{i:939,q:"Депонирующая функция прямой кишки осуществляется ее:",o:["каналом","изгибами","сфинктерами","ампулой"],c:[3]},
+{i:940,q:"Органы брюшной полости покрыты:",o:["серозной оболочкой","сосудистой оболочкой","адвентициальной оболочкой","слизистой оболочкой"],c:[0]}
+]},t2:{n:"2. Пищеварение: рот/желудок",q:[
+{i:941,q:"Пищеварительными функциями органов желудочно-кишечного тракта являются:",o:["инкреторная","секреторная","моторная","экскреторная","всасывательная"],c:[1,2,4]},
+{i:942,q:"Основными ферментами слюны являются:",o:["альфа-амилаза","трипсин","липаза","мальтаза"],c:[0,3]},
+{i:943,q:"Перечислите непищеварительные функции слюны:",o:["экскреторная","ферментативная обработка пищи","участие в артикуляции","защитная"],c:[0,2,3]},
+{i:944,q:"Какую слюну вырабатывают околоушные слюнные железы?",o:["слизистую","серозно-слизистую (смешанную)","серозную (белковую)"],c:[2]},
+{i:945,q:"Альфа-амилаза действует на:",o:["моносахариды","полисахариды","белки","жиры"],c:[1]},
+{i:946,q:"Перечислите фазы акта глотания:",o:["желудочная","пищеводная","глоточная","ротовая"],c:[1,2,3]},
+{i:947,q:"Пепсиногены желудочного сока активируются:",o:["трипсином","желчью","энтерокиназой","соляной кислотой"],c:[3]},
+{i:948,q:"Расщепление (гидролиз) углеводов в пищевом комке происходит под влиянием:",o:["амилазы поджелудочной железы","амилазы желудка","амилазы слюны","мальтазы слюны"],c:[2,3]},
+{i:949,q:"Назовите пищеварительные функции слюны:",o:["ферментативная обработка пищи","бактерицидная","формирование пищевого комка","экскреторная"],c:[0,2]},
+{i:950,q:"Секрет подъязычной слюнной железы является…",o:["изотоничным","слизистым","белковым","серозным"],c:[1]},
+{i:951,q:"Может ли осуществляться всасывание в ротовой полости?",o:["всасывание начинается только в тонком кишечнике","в полости рта всасывание невозможно","всасывание начинается только в толстом кишечнике","всасывание начинается только в желудке","только некоторых веществ"],c:[4]},
+{i:952,q:"По отношению к плазме крови, слюна является…",o:["изотоничной","гипотоничной","гипертоничной"],c:[1]},
+{i:953,q:"Подчелюстные железы вырабатывают...",o:["серозную (белковую) слюну","серозно-слизистую (смешанную) слюну","HCl","слизистую слюну"],c:[1]},
+{i:954,q:"Основной объем секреции в полости рта обеспечивается:",o:["подчелюстными железами","околоушными железами","подъязычными железами","одиночными железами слизистой полости рта"],c:[0]},
+{i:955,q:"рН слюны составляет:",o:["8,5 - 9,2","3,2 - 4,5","1,5 - 2,0","6,8 - 7,4"],c:[3]},
+{i:956,q:"Мальтаза действует на:",o:["полисахариды","жиры","белки","дисахариды"],c:[3]},
+{i:957,q:"В состав желудочного сока входят:",o:["пепсины","мальтаза","липаза","энтерокиназа"],c:[0,2]},
+{i:958,q:"Рецепторы, раздражение которых вызывает рефлекс глотания, располагаются на",o:["поверхности корня языка","боковой поверхности языка","средней трети языка","передней трети языка"],c:[0]},
+{i:959,q:"Гастриксин представляет собой:",o:["мальтазу","протеолитический фермент","изоформу пепсина","пепсиноген"],c:[1,2]},
+{i:960,q:"Пепсины действуют на:",o:["аминокислоты","дисахариды","жиры","белки"],c:[3]},
+{i:961,q:"Функциями соляной кислоты желудочного сока являются:",o:["активация липазы","бактерицидное действие","регуляция работы пилорического сфинктера","активация пепсиногенов","эмульгирование жиры","денатурация белков"],c:[1,2,3,5]},
+{i:962,q:"Запись жевательных движений нижней челюсти называется:",o:["мастикациографией","миографией","гнатодинамометрией","гастрографией"],c:[0]},
+{i:963,q:"Действие ферментов желудочного сока осуществляется в:",o:["щелочной среде","нейтральной среде","кислой среде","не зависит от кислотности среды"],c:[2]},
+{i:964,q:"В ротовой полости начинается расщепление:",o:["белков","нуклеотидов","углеводов","жиров"],c:[2]},
+{i:965,q:"Куриный белок в прокипяченном желудочном соке...",o:["набухнет","полностью расщепится","окрасится в фиолетовый цвет"],c:[0]},
+{i:966,q:"Ферментами, входящими в состав желудочного сока являются:",o:["трипсин","гастрин","секретин","пепсины"],c:[3]},
+{i:967,q:"Активную среду в желудке на высоте пищеварения создает:",o:["пепсин","фосфатный буфер","бикарбонат","соляная кислота"],c:[3]},
+{i:968,q:"Протеолитическими ферментами желудка являются:",o:["гастрин","трипсин","секретин","пепсин"],c:[3]},
+{i:969,q:"Денатурацию и набухание белков в желудке вызывает:",o:["гастрин","соляная кислота","пепсин","слизь"],c:[1]},
+{i:970,q:"Белки в желудке расщепляются до:",o:["альбумоз и пептонов","аминокислот","углекислого газа, воды и азотистых соединений"],c:[0]},
+{i:971,q:"Внутренний фактор Касла (гастромукопротеин):",o:["обеспечивает необходимую рH желудочного сока","необходим для всасывания железа","активирует пепсиногены","необходим для всасывания витамина B12"],c:[3]},
+{i:972,q:"Чувство изжоги возникает вследствие…",o:["процесса попадания содержимого желудка в пищевод","процесса нейтрализации кислого содержимого пищи","процесса попадания содержимого пищевода в желудок","работы механизмов, обеспечивающих попадание пищи в желудок"],c:[0]},
+{i:973,q:"Гастроэзофагальный рефлюкс представляет собой:",o:["процесс попадания содержимого пищевода в желудок","процесс попадания содержимого желудка в пищевод","механизмы, обеспечивающие попадание пищи в желудок","процесс нейтрализации кислого содержимого пищи"],c:[1]},
+{i:974,q:"Анемия после удаления части желудка развивается вследствие недостатка…",o:["фибринстабилизирующего фактора","внутреннего фактора Касла","пепсиногена","фактора Хагемана","внешнего фактора Касла"],c:[1]},
+{i:975,q:"рН желудочного содержимого натощак составляет:",o:["3,1-4,0","7,0-8,5","1,5-2,0","0,1-0,8"],c:[2]},
+{i:976,q:"рН желудочного содержимого в желудочную фазу может достигать составляет:",o:["3,1-4,0","7,0-8,5","0,8-1,0","1,5-2,0"],c:[2]},
+{i:977,q:"рН желудочного содержимого во время приема пищи составляет:",o:["3,1-4,0","0,8-1,0","1,5-2,0","8,0-9,0"],c:[0]},
+{i:978,q:"Протеолитические ферменты секрета желудка в щелочной среде…",o:["ингибируются","не изменяют своих свойств","активируются"],c:[0]},
+{i:979,q:"С наименьшей скоростью из желудка эвакуируются…",o:["белки","витамины","жиры","углеводы"],c:[2]},
+{i:980,q:"Желудочный секрет имеет наибольшую кислотность при переваривании…",o:["балластных веществ","жиров","углеводов","белков"],c:[3]},
+{i:981,q:"Причиной анемии при удалении желудка или его значительной части является:",o:["дефицит аминокислот","дефицит железа","дефицит витамина B12","недостаток гастрина"],c:[2]},
+{i:982,q:"Функцию депонирования пищи выполняет:",o:["тонкий кишечник","желудок","прямая кишка","толстый кишечник"],c:[1]},
+{i:983,q:"Величина суточного объема желудочного секрета у взрослого человека составляет:",o:["1,5-3 л","более 3 л","0,5-0,7 л","0,1-0,3 л"],c:[0]},
+{i:984,q:"Компонентом желудочного секрета, предохраняющий слизистую оболочку желудка от самопереваривания является:",o:["соляная кислота","липаза","муцин","пепсин","гастриксин"],c:[2]},
+{i:985,q:"Защита слизистой оболочки желудка от действия агрессивных факторов не осуществляется с помощью:",o:["слизистого барьера","высокой степени регенерации слизистой оболочки","пепсина, соляной кислоты","лизоцима, муцина"],c:[2]},
+{i:986,q:"Прием алкоголя натощак вызывает быстрое опьянение поскольку:",o:["происходит его всасывание в тонком кишечнике","происходит его всасывание в желудке","происходит его всасывание в ротовой полости","активируется его метаболизм"],c:[1]},
+{i:987,q:"Открытию пилорического сфинктера желудка способствуют:",o:["щелочная среда в пилорическом отделе желудка и в 12-перстной кишке","кислая среда в пилорическом отделе желудка и в 12-перстной кишке","кислая среда в пилорическом отделе желудка и щелочная в 12-перстной кишке","щелочная среда в пилорическом отделе желудка и кислая в 12-перстной кишке"],c:[2]},
+{i:988,q:"Кривые желудочной секреции, полученные И.П. Павловым экспериментальным путем отражают:",o:["степень переваривания жиров, белков и углеводов в желудке","скорость поступления пищи в желудок","скорость опорожнения желудка","объем депонированной в желудке пищи","приспособительный характер секреции желудка к количеству и составу пищи"],c:[4]},
+{i:989,q:"Ферментативной обработке в желудке подвергаются:",o:["белки, эмульгированные жиры и незначительно углеводы","только жиры","только белки","только белки и эмульгированные жиры","только эмульгированные жиры и углеводы"],c:[0]},
+{i:990,q:"К повреждающим факторам желудочного сока относятся:",o:["достаточное кровоснабжение слизистой оболочки","регенерация эпителиальных клеток в слизистой оболочке","соляная кислота и пепсин","желудочная слизь (муцины)"],c:[2]},
+{i:991,q:"Электрогастрография – это регистрация суммарной электрической активности…",o:["кишечника","стенки сосудов","двенадцатиперстной кишки","желудка"],c:[3]},
+{i:992,q:"Одновременная и полная характеристика секреторной и моторной функции желудка осуществляется с помощью:",o:["зондирования желудка","рентгеноскопии","рентгенографии","электрогастрографии"],c:[0]}
+]},t3:{n:"3. Пищеварение в кишечнике",q:[
+{i:993,q:"К ферментам поджелудочной железы, расщепляющим белки, относятся:",o:["химотрипсин","трипсин","амилаза","карбоксипептидазы A и B","липаза"],c:[0,1,3]},
+{i:994,q:"pH кишечного сока составляет:",o:["2,5 - 3,2","1,5 - 2,0","6,4 - 7,0","7,2 - 9,0"],c:[3]},
+{i:995,q:"Пищеварительные функции желчи:",o:["активация пепсиногенов","эмульгирование жиров","облегчение всасывания жиров","стимуляция моторики тонкой кишки","активация трипсиногена"],c:[1,2,3]},
+{i:996,q:"Расщепление (гидролиз) клетчатки в толстой кишке идет под действием ферментов:",o:["энтероцитов","нормальной микрофлоры","поджелудочной железы","кишечного сока"],c:[1]},
+{i:997,q:"Пищеварительными процессами, происходящими в толстой кишке являются:",o:["всасывание питательных веществ","конечный гидролиз остатков непереваренной пищи","формирование каловых масс","всасывание солей и воды"],c:[1,2,3]},
+{i:998,q:"Из перечисленных отделов пищеварительного тракта в кроветворении участвуют:",o:["желудок","12-перстная кишка","подвздошная кишка","пищевод"],c:[0,2]},
+{i:999,q:"Основным отделом желудочно-кишечного тракта, где происходит всасывание продуктов гидролиза, является:",o:["тонкая кишка","ротовая полость","толстая кишка","желудок"],c:[0]},
+{i:1000,q:"Типы пищеварения в зависимости от происхождения ферментов:",o:["собственное","пристеночное","аутолитическое","симбионтное","полостное"],c:[0,2,3]},
+{i:1001,q:"К ферментам сока поджелудочной железы относятся:",o:["липаза","химотрипсин","химозин","альфа-амилаза","пепсин","трипсин"],c:[0,1,3,5]},
+{i:1002,q:"Трипсиноген активируется:",o:["желчью","химотрипсином","соляной кислотой","энтерокиназой"],c:[3]},
+{i:1003,q:"Виды моторной активности тонкой кишки в норме:",o:["антиперистальтические движения","тонические сокращения","маятникообразные сокращения","ритмическая сегментация","перистальтические сокращения"],c:[1,2,3,4]},
+{i:1004,q:"Полостное пищеварение в тонком кишечнике осуществляется с помощью ферментов:",o:["кишечного сока","энтероцитов","гликокаликса","сока поджелудочной железы"],c:[0,3]},
+{i:1005,q:"Виды пищеварения в зависимости от локализации:",o:["полостное","пристеночное (мембранное)","собственное","аутолитическое","внутриклеточное"],c:[0,1,4]},
+{i:1006,q:"Всасывание веществ сразу в большой круг кровообращения, минуя портальную систему, происходит из:",o:["желудка","тощей кишки","двенадцатиперстной кишки","полости рта","прямой кишки"],c:[3,4]},
+{i:1007,q:"Белки в желудочно-кишечном тракте расщепляются до:",o:["углекислого газа, воды, азотистых соединений","олигопептидов и аминокислот","углекислого газа и воды"],c:[1]},
+{i:1008,q:"Жиры в желудочно-кишечном тракте расщепляются до:",o:["углекислого газа, воды и глицерина","глицерина и жирных кислот","углекислого газа, воды и жирных кислот","углекислого газа и воды"],c:[1]},
+{i:1009,q:"Углеводы в желудочно-кишечном тракте расщепляются до:",o:["моносахаридов","углекислого газа и воды","углекислого газа, воды и моносахаридов"],c:[0]},
+{i:1010,q:"Ферментами сока тонкой кишки являются:",o:["трипсин","энтерокиназа","сахараза","щелочная фосфатаза","пепсины"],c:[1,2,3]},
+{i:1011,q:"Ферменты сока поджелудочной железы расщепляют:",o:["только белки и жиры","только углеводы и белки","только белки","белки, жиры и углеводы"],c:[3]},
+{i:1012,q:"Большинство экзопептидаз вырабатывается:",o:["слизистой желудка","протоками поджелудочной железы","ацинусами поджелудочной железы","печенью"],c:[2]},
+{i:1013,q:"Тип пищеварения, осуществляемый ферментами экзокринных желез, называется:",o:["собственным","пристеночным","аутолитическим","симбионтным"],c:[0]},
+{i:1014,q:"Тип пищеварения, осуществляемый с помощью ферментов, синтезированных микроорганизмами пищеварительного тракта, называется:",o:["симбионтным","пристеночным","собственным","аутолитическим"],c:[0]},
+{i:1015,q:"Тип пищеварения, осуществляемый под влиянием ферментов, содержащихся в пище, называется:",o:["аутолитическим","симбионтным","собственным","пристеночным"],c:[0]},
+{i:1016,q:"Нормальная микрофлора толстой кишки обеспечивает:",o:["всасывание витамина B12","образование гнилостных газов","синтез витамина K","расщепление белков"],c:[2]},
+{i:1017,q:"В печени непрерывно происходит процесс:",o:["желчеобразования и желчевыделения","желчеобразования","желчевыделения"],c:[1]},
+{i:1018,q:"Жиры в 12-перстной кишке эмульгирует:",o:["желчь","липаза","эластаза","слизь"],c:[0]},
+{i:1019,q:"Реакция кишечного сока:",o:["нейтральная","щелочная","кислая"],c:[1]},
+{i:1020,q:"Трипсин активирует:",o:["липазу","трипсиноген","химотрипсиноген","амилазу"],c:[1,2]},
+{i:1021,q:"В неактивной форме вырабатываются следующие панкреатические ферменты:",o:["химотрипсин","амилаза","трипсин","нуклеазы"],c:[0,2]},
+{i:1022,q:"Если в отрезок кровоснабжаемой кишки ввести гипертонический раствор хлорида натрия...",o:["вода уходит из просвета кишки в кровь","всасывание воды не происходит","вода поступает в просвет кишки из крови"],c:[2]},
+{i:1023,q:"К ферментам поджелудочной железы, расщепляющим углеводы, относится:",o:["липаза","гастрин","трипсин","амилаза"],c:[3]},
+{i:1024,q:"К ферментам поджелудочной железы, расщепляющим жиры, относится:",o:["трипсин","липаза","амилаза","гастрин"],c:[1]},
+{i:1025,q:"Среда в 12-типерстной кишке:",o:["нейтральная","кислая","щелочная","pH=0"],c:[2]},
+{i:1026,q:"Из перечисленных веществ рН в 12-ти перстной кишке создается с помощью:",o:["бикарбонатов","соляной кислоты","фосфатного буфера","пепсина"],c:[0]},
+{i:1027,q:"Из перечисленных веществ ферментом является:",o:["гастрин","трипсин","инсулин","секретин"],c:[1]},
+{i:1028,q:"Ферментами поджелудочной железы вырабатываемыми в активном состоянии являются:",o:["карбоксипептидазы","протеазы","трипсин, химотрипсин","амилаза, нуклеазы, липаза"],c:[3]},
+{i:1029,q:"Из приведенных ферментов поджелудочной железы в гидролизе белков не принимают участия:",o:["амилаза, липаза","карбоксипептидаза B","трипсин","карбоксипептидаза A","химотрипсин"],c:[0]},
+{i:1030,q:"Для активации трипсиногена необходимы:",o:["наличие ионов Ca2+","кислая среда","наличие энтерокиназы","щелочная среда"],c:[0,2,3]},
+{i:1031,q:"Для правильного функционирования панкреатической липазы необходимо наличие…",o:["соляной кислоты","желчных кислот и активной колипазы","энтерокиназы и фосфолипазы A2","трипсиногена"],c:[1]},
+{i:1032,q:"Нарушение поступления желчи в двенадцатиперстную кишку резко нарушает переваривание...",o:["углеводов","жиров","белков","белков, жиров и углеводов"],c:[1]},
+{i:1033,q:"В ЖКТ периодически происходит процесс…",o:["желчеобразования","желчевыделения","реабсорбции","желчеобразования и желчевыделения"],c:[1]},
+{i:1034,q:"Отличия состава печеночной и пузырной желчи:",o:["печеночная желчь является более концентрированной","практически нет","пузырная желчь является более концентрированной"],c:[2]},
+{i:1035,q:"Желчеобразование главным образом стимулирует…",o:["вазоактивный интестинальный пептид","желудочный ингибирующий пептид","соматостатин","секретин"],c:[3]},
+{i:1036,q:"Печень играет важную роль в синтезе…",o:["глюкагона, инсулина, секретина и холецистокинина","энтерокиназы, трипсина, мальтазы","гастрина, гемоглобина, лизоцима","белков плазмы крови, желчных кислот"],c:[3]},
+{i:1037,q:"В каком состоянии находится жир в материнском молоке и какое это имеет значение для его переваривания?",o:["в эмульгированном состоянии, что увеличивает поверхность контакта с липазой","в гидролизированном, что повышает его усвоение","в неэмульгированном состоянии"],c:[0]},
+{i:1038,q:"На конечных этапах гидролиза пищевых веществ главную роль играют ферменты, адсорбированные на…",o:["гликокаликсе и мембране энтероцитов","гликокаликсе и мембране энтероцитов толстого кишечника","гликокаликсе и мембране эпителиоцитов желудка"],c:[0]},
+{i:1039,q:"Для моторики тонкой кишки в норме не характерны:",o:["ритмическая сегментация","перистальтические сокращения","антиперистальтические сокращения","маятникообразные сокращения","тонические сокращения"],c:[2]},
+{i:1040,q:"Роль нормальной микрофлоры кишечника заключается в:",o:["частичном переваривании клетчатки","синтезе витаминов группы B","синтезе гастроинтестинальных гормонов","инактивации ферментов","препятствии развитию патологических микроорганизмов в кишечнике"],c:[0,1,3,4]},
+{i:1041,q:"Значение балластных веществ для организма заключается в:",o:["обеспечении синтеза гастроинтестинальных гормонов","усилении моторики кишечника","снижении уровня холестерина крови","сенсорном насыщении","сорбции токсических продуктов"],c:[1,2,3,4]},
+{i:1042,q:"Ферментами, не входящими в состав кишечного сока являются:",o:["ДНКазы, нуклеазы","гастриксин, химозин, трипсин","амилаза, протеазы","энтерокиназа, липаза"],c:[1]},
+{i:1043,q:"Всосавшиеся в тонкой кишке вещества поступают в....",o:["воротную вену","верхнюю полую вену","почки","нижнюю полую вену","селезенку"],c:[0]},
+{i:1044,q:"В состав желчи входят:",o:["энтерокиназа, пептидазы","желчные кислоты, холестерин, билирубин","жирные кислоты, протеолитические ферменты,","мочевина, урокиназа"],c:[1]},
+{i:1045,q:"В расщеплении продуктов гидролиза пищи на мономеры главную роль играют ферменты…",o:["адсорбированные на мембране энтероцитов","секрета слюнных желез","поджелудочной железы","желудочного сока"],c:[0]},
+{i:1046,q:"Одним из видов всасывания питательных веществ из просвета кишечника является пассивный транспорт, который включает…",o:["экскрецию, перфузию, диализ","диффузию, осмос, фильтрацию","все ответы верны","участие переносчиков"],c:[1]},
+{i:1047,q:"Совокупность процессов, обеспечивающих перенос веществ из просвета кишечника в кровь и лимфу называется...",o:["экскрецией","всасыванием","секрецией","перфузией"],c:[1]},
+{i:1048,q:"Активный транспорт питательных веществ из просвета кишечника осуществляется при участии…",o:["процессов диффузии, осмоса, фильтрации","процессов экскреции, перфузии, диализа","переносчиков-транспортеров"],c:[2]},
+{i:1049,q:"Основным типом пищеварения у человека является…",o:["симбионтное","гемотрофное","лактотрофное","аутолитическое","собственное"],c:[4]},
+{i:1050,q:"В результате гидролиза в желудочно-кишечном тракте питательные вещества сохраняют:",o:["антигенные свойства","видовую специфичность","неизменную молекулярную структуру","энергетическую и пластическую ценность"],c:[3]},
+{i:1051,q:"В основу функционирования пищеварительной системы положен:",o:["синтетический принцип","конвейерный принцип","принцип общего конечного пути","принцип независимого функционирования отдельных органов"],c:[1]},
+{i:1052,q:"Пристеночное (мембранное) пищеварение представлено в:",o:["толстой кишке","желудке","тонкой кишке","во всех указанных отделах","ротовой полости"],c:[2]},
+{i:1053,q:"Основная роль мембранного (пристеночного) пищеварения заключается в:",o:["обеспечении микрофлоры кишечника питательными веществами","осуществлении начальных стадий гидролиза питательных веществ","всасывании витаминов","гидролизе жиров и углеводов","окончательном гидролизе и всасывании питательных веществ"],c:[4]},
+{i:1054,q:"Феномен пристеночного (мембранного) пищеварения обнаружен:",o:["И.П. Павловым","Р. Гейденгайном","А.М. Уголевым","В.А. Басовым"],c:[2]},
+{i:1055,q:"Процесс ресинтеза липидов осуществляется…",o:["в гепатоцитах","в энтероцитах","в мицеллах","в эпителиальных клетках желез"],c:[1]},
+{i:1056,q:"Хиломикроны поступают непосредственно в…",o:["печеночную кровь","портальную кровь","лимфу","смешанную венозную кровь"],c:[2]},
+{i:1057,q:"В пристеночном (мембранном) пищеварении участвуют:",o:["желудочные ферменты","ферменты слюны","панкреатические, собственные кишечные ферменты","внутриклеточные ферменты","собственные кишечные ферменты"],c:[2]},
+{i:1058,q:"Всасывание глюкозы происходит по механизму симпорта вместе с…",o:["Ca2+","Cl-","K+","Mg2+","Na+"],c:[4]},
+{i:1059,q:"Продукты гидролиза углеводов и белков всасываются в…",o:["лимфу","межклеточную жидкость","ликвор","кровь"],c:[3]},
+{i:1060,q:"На гликокаликсе и мембране микроворсинок осуществляется…",o:["полостное пищеварение","внутриклеточное пищеварение","пристеночное пищеварение","симбионтное пищеварение"],c:[2]},
+{i:1061,q:"Укажите правильную последовательность процесса усвоения пищевых веществ:",o:["мембранное пищеварение - полостное пищеварение – всасывание","полостное пищеварение - всасывание - мембранное пищеварение","полостное пищеварение – мембранное пищеварение – всасывание"],c:[2]}
+]},t4:{n:"4. Регуляция пищеварения",q:[
+{i:1062,q:"Центр насыщения находится в:",o:["среднем мозге","гипоталамусе","таламусе","продолговатом мозге"],c:[1]},
+{i:1063,q:"Стадия насыщения, обусловленная поступлением в гипоталамус информации от рецепторов ротовой полости и желудка, называется:",o:["гуморальным насыщением","сенсорным насыщением","истинным насыщением","метаболическим насыщением"],c:[1]},
+{i:1064,q:"Стадия насыщения, обусловленная поступлением в кровь продуктов гидролиза пищи, называется:",o:["метаболическим насыщением","гуморальным насыщением","сенсорным насыщением","мнимым насыщением"],c:[0]},
+{i:1065,q:"Гормон, образуемый в желудке, действующий на нейроны гипоталамуса и усиливающий аппетит, называется:",o:["лептином","пептидом YY","грелином","гастрином"],c:[2]},
+{i:1066,q:"Эмоционально окрашенное физиологическое состояние, выражающее потребность организма в питательных веществах, называется …",o:["сенсибилизацией","чувством голода","насыщением","адаптацией"],c:[1]},
+{i:1067,q:"Патологический аппетит называется…",o:["гипофагией","анорексией","гиперстезией","булимией"],c:[3]},
+{i:1068,q:"Центр голода находится в:",o:["продолговатом мозге","среднем мозге","гипоталамусе","таламусе"],c:[2]},
+{i:1069,q:"При разрушении латеральной области гипоталамуса у животного:",o:["чувство голода не возникает, животное погибает от истощения","чувство насыщения возникает после приёма большого количества пищи","серьёзных последствий не возникает, улучшается аппетит","чувство насыщения не возникает, животное погибает от ожирения"],c:[0]},
+{i:1070,q:"Биологически активное вещество, образующееся в жировой ткани, циркулирующее в крови, снижающее аппетит, называется:",o:["лептином","секретином","грелином","липокаином","гастрином"],c:[0]},
+{i:1071,q:"Основной формой защитной реакции организма на отвергаемые вещества в полости рта является…",o:["гипосаливация","отсутствие выделения слюны","гиперсаливация и выплевывание"],c:[2]},
+{i:1072,q:"Грубые нарушения акта жевания возникают в результате поражения:",o:["языкоглоточного нерва","блуждающего нерва","тройничного нерва","подъязычного нерва","лицевого нерва"],c:[2]},
+{i:1073,q:"Основным механизмом регуляции слюноотделения является:",o:["местный или локальный","центральный рефлекторный","гуморальный"],c:[1]},
+{i:1074,q:"Центр глотания находится в:",o:["спинном мозге","продолговатом мозге","промежуточном мозге","среднем мозге"],c:[1]},
+{i:1075,q:"Слюноотделительный центр находится в:",o:["таламусе","гипоталамусе","продолговатом мозге","спинном мозге"],c:[2]},
+{i:1076,q:"При раздражении парасимпатических нервов выделяется:",o:["бедная ферментами слюна","богатая ферментами слюна","малое количество густой слюны","большое количество жидкой слюны"],c:[0,3]},
+{i:1077,q:"Процесс слюноотделения:",o:["тормозится парасимпатическими нервами","регулируется, главным образом, за счет гуморальных влияний","усиливается парасимпатическими нервами","регулируется, главным образом, за счет нервных влияний","усиливается симпатическими нервами","тормозится симпатическими нервами"],c:[2,3,5]},
+{i:1078,q:"Нервами, в составе которых идут афферентные волокна от рецепторов слизистой полости рта являются:",o:["барабанная струна (ветвь лицевого нерва)","подъязычный","язычный (ветвь тройничного нерва)","верхнегортанный (ветвь блуждающего нерва)","языкоглоточный"],c:[0,2,3,4]},
+{i:1079,q:"При раздражении симпатических нервов выделяется:",o:["слюна с большим содержанием неорганических веществ","богатая ферментами слюна","бедная ферментами слюна","небольшое количество густой слюны","жидкая слюна"],c:[1,3]},
+{i:1080,q:"Фазами желудочной секреции являются:",o:["желудочная","панкреатическая","кишечная","мозговая (сложнорефлекторная)"],c:[0,2,3]},
+{i:1081,q:"Какие механизмы желудочной секреции можно изучать, используя методику изолированного желудочка по Гейденгайну?",o:["нервные","нейрогуморальные","гуморальные","сложнорефлекторные"],c:[2]},
+{i:1082,q:"Выработку желудочного сока стимулируют:",o:["гастрон","экстрактивные вещества мяса, овощей","продукты гидролиза жиров","гастрин","продукты гидролиза белков"],c:[1,3,4]},
+{i:1083,q:"Наиболее длительное отделение желудочного сока вызывает:",o:["хлеб","молоко","мясо","масло"],c:[0]},
+{i:1084,q:"Безусловнорефлекторное отделение желудочного сока в первую фазу желудочной секреции происходит при раздражении рецепторов, расположенных в:",o:["слизистой 12-перстной кишки","слизистой глотки","слизистой желудка","слизистой полости рта"],c:[1,3]},
+{i:1085,q:"Секреция желудочного сока снижается при раздражении:",o:["соматических нервов","симпатических нервов","блуждающих нервов"],c:[1]},
+{i:1086,q:"Мозговую фазу желудочной секреции можно изучать с помощью:",o:["фистулы желудка в сочетании с эзофаготомией (опыт мнимого кормления)","фистулы желудка в сочетании с двусторонней ваготомией","изолированного желудочка по И.П. Павлову","гастрографии","изолированного желудочка по Гейденгайну"],c:[0,2]},
+{i:1087,q:"Секрецию желудочного сока увеличивает активация:",o:["блуждающих нервов","симпатических нервов","соматических нервов"],c:[0]},
+{i:1088,q:"Секрецию желудочного сока стимулируют:",o:["гастрин","энтерогастрон","гистамин","вилликинин"],c:[0,2]},
+{i:1089,q:"Гастрин вызывает:",o:["торможение секреции желудочного сока","слабое усиление моторики желудка","усиление секреции соляной кислоты и пепсиногенов","торможение моторики желудка"],c:[1,2]},
+{i:1090,q:"Чистый желудочный сок можно получить в хроническом эксперименте на животном:",o:["с фистулой по Тири-Велла","в опыте мнимого кормления","с фистулой по В.А. Басову","с изолированным желудочком по И.П. Павлову"],c:[1,3]},
+{i:1091,q:"Нервы, стимулирующие желудочную секрецию, выделяют медиатор:",o:["адреналин","гастрин","ацетилхолин","норадреналин"],c:[2]},
+{i:1092,q:"Гормоном, секретируемым слизистой желудка, является...",o:["трипсин","секретин","пепсин","гастрин"],c:[3]},
+{i:1093,q:"Секрецию сока поджелудочной железы стимулируют:",o:["вилликинин","гастрин","холецистокинин","секретин"],c:[1,2,3]},
+{i:1094,q:"Моторика кишечника при активации холинорецепторов:",o:["усиливается","тормозится","не изменяется"],c:[0]},
+{i:1095,q:"Моторика кишки при активации адренорецепторов:",o:["не изменяется","тормозится","усиливается"],c:[1]},
+{i:1096,q:"Моторику тонкого кишечника стимулируют…",o:["симпатические влияния, безбалластная пища","энтерокиназа, пептидазы","парасимпатические влияния, грубая волокнистая пища, желчь"],c:[2]},
+{i:1097,q:"Секретин образуется в:",o:["12-перстной кишке","поджелудочной железе","желудке"],c:[0]},
+{i:1098,q:"Секретин, гастрин, холецистокинин представляют собой:",o:["ферменты","гормоны слизистой ЖКТ","гормоны поджелудочной железы","витамины"],c:[1]},
+{i:1099,q:"Секретин, гастрин, холецистокинин в основном секретирутся в:",o:["просвет ЖКТ","желчь","желчный пузырь","кровь"],c:[3]},
+{i:1100,q:"Секретин способствует выделению сока поджелудочной железы, в котором преобладают:",o:["бикарбонаты","ферменты","слизь"],c:[0]},
+{i:1101,q:"Холецистокинин способствует выделению сока поджелудочной железы, в котором преобладают:",o:["слизь","бикарбонаты","ферменты"],c:[2]},
+{i:1102,q:"Под влиянием холецистокинина моторика желчного пузыря:",o:["уменьшается","усиливается","не меняется"],c:[1]},
+{i:1103,q:"Экзокринную секрецию поджелудочной железы усиливают:",o:["амилаза","инсулин","холецистокинин","секретин"],c:[2,3]},
+{i:1104,q:"Из перечисленных веществ гормонами являются:",o:["ацетилхолин","пепсин","холецистокинин","секретин"],c:[2,3]},
+{i:1105,q:"Основными гуморальными факторами, регулирующими деятельность желудочно-кишечного тракта, являются…",o:["электролиты и метаболиты","витамины, феромоны","нутриенты, гастроинтестинальные гормоны, экстрактивные вещества","медиаторы и модуляторы"],c:[2]},
+{i:1106,q:"Паракринные влияния гастроинтестинальных гормонов на клетки-мишени ЖКТ осуществляются в основном через…",o:["кровь","интерстициальную жидкость","лимфу","синапсы"],c:[1]},
+{i:1107,q:"Какой отдел желудочно- кишечного тракта образно называют «гипофизом пищеварительной системы»?",o:["толстый кишечник","желудок","поджелудочную железу (островки Лангерганса)","12-перстную кишку","ротовую полость"],c:[3]},
+{i:1108,q:"При пересечении блуждающих нервов (ваготомии):",o:["снижаются секреторная и моторная функции ЖКТ","повышаются секреторная и моторная функции ЖКТ","снижается секреторная и повышается моторная функции ЖКТ","повышается секреторная и снижается моторная функции ЖКТ"],c:[0]},
+{i:1109,q:"Ауэрбахово и мейснерово сплетения образуют…",o:["автономную нервную систему","симпатическую нервную систему","парасимпатическую систему","энтеральную нервную систему"],c:[3]},
+{i:1110,q:"Гуморальный механизм регуляции наиболее широко представлен в:",o:["ротовой полости","желудке, 12-перстной кишке","толстой кишке","пищеводе"],c:[1]},
+{i:1111,q:"В опыте «мнимого кормления» можно изучать:",o:["кишечную фазу секреции","желудочную и мозговую фазы секреции","мозговую фазу секреции","мозговую, желудочную, кишечную фазы секреции"],c:[2]},
+{i:1112,q:"Главными регуляторными механизмами пищеварении в толстой кишке являются:",o:["нервные","местные","гуморальные"],c:[1]},
+{i:1113,q:"Используя методику изолированного желудочка по И.П. Павлову, можно изучать:",o:["мозговую, желудочную, кишечную фазы желудочной секреции","мозговую, желудочную фазы желудочной секреции","только желудочную фазу секреции","кишечную, мозговую фазы секреции в желудке"],c:[0]},
+{i:1114,q:"Секреция желудочных желез во время опыта \"мнимого кормления\" после двусторонней ваготомии:",o:["уменьшается","не меняется","усиливается","прекращается"],c:[3]},
+{i:1115,q:"Гастрин главным образом секретируется в:",o:["S-клетках фундального отдела желудка","G-клетках пилорического отдела желудка","S-клетках пилорического отдела желудка","C-клетках кардиального отдела желудка"],c:[1]},
+{i:1116,q:"Из перечисленных факторов выделения желудочного сока не вызывает:",o:["гистамин","вазоинтенстинальный пептид","кортизол","гастрин","ацетилхолин"],c:[1]},
+{i:1117,q:"Снижение pH желудочного сока до 1,0 и ниже сопровождается:",o:["прекращением выделения гастрина","стабильным выделением гастрина","небольшим снижением выделения гастрина","увеличением выделения гастрина"],c:[0]},
+{i:1118,q:"Объем секреции желудка в мозговую, желудочную и кишечные фазы распределяется в % соответственно:",o:["20, 70, 10","10, 50, 40","25, 50, 25","40, 50, 10"],c:[0]},
+{i:1119,q:"При совместном действии гистамина, гастрина и ацетилхолина на секрецию желудка наблюдается…",o:["отсутствие их эффектов","потенцирование их эффектов","ингибирование их эффектов","ослабление их эффектов"],c:[1]},
+{i:1120,q:"Выделение какого из перечисленных веществ подавляется низким значением рН в полости желудка:",o:["секретина","ХЦК","гастрина","соматостатина","ГИП"],c:[2]},
+{i:1121,q:"Продукция соляной кислоты при новокаиновой блокаде блуждающих нервов...",o:["уменьшится","не изменится","увеличится"],c:[0]},
+{i:1122,q:"Выделение желудочного сока тормозится при рН в антральном отделе, равном...",o:["7,4","1,5-2,5","8,0-9,0","3,5-4,5"],c:[1]},
+{i:1123,q:"Обильное выделение желудочного сока при внутривенном введении животному вызывает:",o:["гистамин","вилликинин","атропина","адреналин"],c:[0]},
+{i:1124,q:"Наиболее сильными стимуляторами желудочной секреции являются:",o:["капустный отвар, фруктовые соки","кофеин, бикарбонат натрия","мясной бульон, овощные отвары","алкоголь, пиво","гастрин (пентагастрин), гистамин"],c:[4]},
+{i:1125,q:"Образование секретина стимулируют…",o:["продукты липолиза","ионы водорода","трипсиноген","продукты гидролиза"],c:[1]},
+{i:1126,q:"Перед приемом большого количества белковой пищи испытуемый выпил стакан сливок, в результате чего переваривание:",o:["ускорится, т.к. жиры активируют желудочную секрецию","замедлится, т.к. жиры тормозят секрецию желчи","не изменится","замедлится, т.к. жиры тормозят желудочную секрецию"],c:[3]},
+{i:1127,q:"Перед приемом большого количества белковой пищи испытуемый выпил стакан мясного бульона, в результате чего переваривание:",o:["ускорится, т.к. в бульоне содержаться экстрактивные вещества, которые ускоряют секрецию сока поджелудочной железы","замедлится, т.к. в бульоне содержаться экстрактивные вещества, которые ускоряют секрецию сока поджелудочной железы","ускорится, т.к. в бульоне содержаться экстрактивные вещества, которые ускоряют желудочную секрецию","не изменится","замедлится, т.к. в бульоне содержаться экстрактивные вещества, которые тормозят желудочную секрецию"],c:[0,2]},
+{i:1128,q:"Главным стимулятором образования холецистокинина являются…",o:["трипсиноген","соляная кислота","клетчатка","продукты гидролиза жиров"],c:[3]},
+{i:1129,q:"Пусковое влияние на выделение поджелудочного сока оказывают:",o:["гуморальные влияния","эндокринные влияния","нервные влияния","трофические влияния"],c:[2]},
+{i:1130,q:"В регуляции кишечной фазы панкреатической секреции ведущими факторами являются:",o:["нервные влияния","местные влияния","гуморальные влияния"],c:[2]},
+{i:1131,q:"Полное удаление двенадцатиперстной кишки сопровождается тяжелыми расстройствами, вплоть до гибели организма, что объясняется:",o:["атонией желудка","прекращением поступления ферментов 12-перстной кишки","антиперистальтикой","дефицитом гастроинтестинальных гормонов","нарушением образования гликокаликса"],c:[3]},
+{i:1132,q:"Стимуляцию панкреатической секреции вызывают:",o:["щелочное питье","холецистокинин","секретин","раздражение блуждающего нерва","воздействие соляной кислоты на слизистую оболочку 12-перстной кишки"],c:[1,2,3,4]},
+{i:1133,q:"Раздражение симпатических волокон, иннервирующих поджелудочную железу вызывает:",o:["вначале повышение, а затем снижение секреции","резкое повышение секреции","снижение секреции","повышение секреции"],c:[2]},
+{i:1134,q:"Желчевыделение главным образом стимулирует…",o:["глюкагон","вазоактивный интестинальный пептид","кальцитонин","холецистокинин"],c:[3]},
+{i:1135,q:"Из перечисленных веществ секрецию HCO3- и желчи стимулирует:",o:["гастрин","GIP (гастроинтестинальный пептид)","соматостатин","ХЦК","секретин"],c:[4]},
+{i:1136,q:"Регуляторным пептидом, усиливающим моторику ворсинок тонкой кишки, является:",o:["химоденин","нейротензин","вилликинин","бомбезин"],c:[2]},
+{i:1137,q:"При раздражении дистального отдела кишечника секреция и моторика проксимального отдела…",o:["тормозится","усиливается","имеет фазный характер","не изменяется"],c:[0]}
+]},t5:{n:"5. Обмен веществ",q:[
+{i:1327,q:"Обменом веществ называют:",o:["совокупность реакций биосинтеза веществ в клетке","удаление конечных продуктов обмена веществ во внешнюю среду","выделение пищеварительных соков в желудок и кишечник","совокупность реакции окисления и распада веществ в клетке"],c:[0]},
+{i:1328,q:"Образование сложных органических соединений из простых называется:",o:["основным обменом","ассимиляцией","катаболизмом","диссимиляцией"],c:[1]},
+{i:1329,q:"Положительный азотистый баланс наблюдается…",o:["у детей","у голодающих","у взрослых, занимающихся бодибилдингом","у беременных","у пожилых","при выздоровлении после тяжелого заболевания"],c:[0,2,3,5]},
+{i:1330,q:"Что такое нутриенты?",o:["это компоненты пищи, обеспечивающие поддержание водного баланса организма","это балластные вещества","это защитные вещества","это компоненты пищи, обеспечивающие энергозатраты и синтетические процессы организма"],c:[3]},
+{i:1331,q:"Отрицательный азотистый баланс наблюдается при:",o:["росте организма","выздоровлении после тяжелого заболевания","чрезмерных нагрузках","беременности","белковом голодании"],c:[2,4]},
+{i:1332,q:"Состояние, при котором количество выведенного азота меньше количества азота, поступившего в организм, называется:",o:["положительным азотистым балансом","азотистым равновесием","отрицательным азотистым балансом","азотистым коэффициентом"],c:[0]},
+{i:1333,q:"Количество выделяемого за сутки азота на 1 кг массы тела в состоянии покоя при отсутствии белка в пище называется",o:["дыхательным коэффициентом","коэффициентом изнашивания","коэффициентом полезного действия","константой Гюффнера"],c:[1]},
+{i:1334,q:"Состояние, при котором количество выведенного азота больше количества азота, поступившего в организм, называется:",o:["отрицательным азотистым балансом","азотистым равновесием","азотистым коэффициентом","положительным азотистым балансом"],c:[0]},
+{i:1335,q:"При отсутствии в потребляемой пище незаменимых аминокислот наблюдается:",o:["азотистое равновесие","усиление метаболизма углеводов","отрицательный азотистый баланс","положительный азотистый баланс","усиление метаболизма жиров"],c:[2]},
+{i:1336,q:"Мочевина образуется в результате расщепления:",o:["углеводов","липидов","солей","белков"],c:[3]},
+{i:1337,q:"При беременности потребление белков:",o:["повышено","снижено","не изменено"],c:[0]},
+{i:1338,q:"Состояние, при котором наблюдается равенство количества выведенного азота и поступившего в организм, называется:",o:["азотистым равновесием","отрицательным азотистым балансом","азотистым коэффициентом","положительным азотистым балансом"],c:[0]},
+{i:1339,q:"Укажите гормоны, повышающие уровень глюкозы в крови:",o:["глюкокортикоиды","инсулин","адреналин","глюкагон"],c:[0,2,3]},
+{i:1340,q:"На распад липидов и депонирование их в печени оказывают влияние:",o:["тироксин","глюкокортикоиды","минералокортикоиды","соматотропный гормон","адреналин"],c:[0,3,4]},
+{i:1341,q:"Укажите органы, где в основном откладывается гликоген:",o:["скелетные мышцы","селезенка","печень","почки","кожа"],c:[0,2]},
+{i:1342,q:"Наибольшей чувствительностью к гипогликемии обладает...",o:["центральная нервная система","почка","печень","кожа"],c:[0]},
+{i:1343,q:"При введении инсулина уровень глюкозы в крови уменьшается за счет:",o:["усиления катаболических реакций","усиления гликогенеза","усиления глюконеогенеза","усиления гликогенолиза"],c:[1]},
+{i:1344,q:"Укажите, усваиваемость какой пищи выше:",o:["растительной","животной","смешанной"],c:[2]},
+{i:1345,q:"Оптимальное количество белков в суточном рационе взрослого человека умственного труда составляет:",o:["100-110 г","300-350 г","200-220 г","170-200 г"],c:[0]},
+{i:1346,q:"Гипергликемическим действием обладают гормоны:",o:["инсулин","глюкагон","адреналин","альдостерон","кортизол"],c:[1,2,4]},
+{i:1347,q:"Гормоном, способствующим гликогенезу в печени является:",o:["эстрогены","адреналин","инсулин","тироксин"],c:[2]},
+{i:1348,q:"Гипогликемическим действием обладает:",o:["кальцитонин","адреналин","альдостерон","инсулин"],c:[3]},
+{i:1349,q:"Закономерность, согласно которой отдельные питательные вещества могут заменять друг друга в соответствии с их энергетической ценностью называется...",o:["правилом изодинамии","правилом поверхности тела","законом Франка-Старлинга","правилом средних нагрузок"],c:[0]},
+{i:1350,q:"Суточная потребность витамина С равна...",o:["0,5-5 мг","50-100 мг","5-10 мг","20-30 мг"],c:[1]},
+{i:1351,q:"К жирорастворимым витаминам относятся:",o:["B6, H, B3, C","A, D, E, K","C, B1, B2, B6","PP, B12, B6, B1"],c:[1]},
+{i:1352,q:"Средняя величина усваиваемости питательных веществ в организме составляет:",o:["85-95%","25-35%","100%","50-60%"],c:[0]},
+{i:1353,q:"Функции липидов в организме:",o:["участие в минеральном обмене","пластические","участие в терморегуляции","энергетические","участие в водно-электролитном балансе"],c:[1,2,3]},
+{i:1354,q:"Среди потребляемых жиров на долю растительных должно приходиться не менее...",o:["50%","25%","80%","10%"],c:[1]},
+{i:1355,q:"Суточная потребность человека в воде в обычных условиях составляет…",o:["2,5 л","1 л","0,5 л","5 л"],c:[0]},
+{i:1356,q:"Количество воды, выводящееся из организма через кожу и легкие в норме за сутки составляет:",o:["5000 мл","2000 мл","100 мл","900 мл"],c:[3]},
+{i:1357,q:"Содержание белков в мясных продуктах составляет около…",o:["100%","15-20%","10%","50%"],c:[1]},
+{i:1358,q:"Состав и количество продуктов питания, необходимое человеку для поддержания нормального уровня метаболизма в сутки, называется:",o:["специфическим динамическим действием пищи","пищевым рационом","законом изодинамии питательных веществ","пищевой потребностью"],c:[1]},
+{i:1359,q:"Использование «поглотителей жира» в диете…",o:["нежелательно, так как в организм не поступают незаменимые жирные кислоты и жирорастворимые витамины","полезно, так как уменьшается поступление избытка энергии в организм","вредно, так как возрастает поступление энергии в организм"],c:[0]}
+]},t6:{n:"6. Обмен энергии",q:[
+{i:1360,q:"Распад сложных органических соединений до простых с выделением энергии называется:",o:["рабочей прибавкой","ассимиляцией","анаболизмом","диссимиляцией"],c:[3]},
+{i:1361,q:"Валовый обмен состоит из:",o:["основного обмена","энергозатрат на поддержание температуры тела","рабочей прибавки","специфического динамического действия пищи"],c:[0,2,3]},
+{i:1362,q:"Основной обмен:",o:["зависит от рода занятий","включает энергозатраты на поддержание жизнедеятельности в покое","включает специфическое динамическое действие пищи","зависит от рабочей прибавки","является большей частью валового обмена"],c:[1,4]},
+{i:1363,q:"Основной обмен зависит:",o:["от возраста, роста, веса, пола","от количества жировой ткани в организме","от типа телосложения","от рода занятий"],c:[0,1]},
+{i:1364,q:"В растущем организме уровень основного обмена, по сравнению со взрослыми:",o:["выше","ниже","такой же"],c:[0]},
+{i:1365,q:"Величина основного обмена у среднестатического мужчины в сутки составляет:",o:["1000 ккал","3000 ккал","1700 ккал","2500 ккал"],c:[2]},
+{i:1366,q:"При определении основного обмена необходимо соблюдать следующие условия:",o:["исследование проводят при температуре комфорта","исследование проводят при легкой физической нагрузке","физическая нагрузка перед исследованием исключается","исследование проводят натощак","испытуемый находится в положении лежа, в состоянии эмоционального покоя","исследование проводят во время сна"],c:[0,2,3,4]},
+{i:1367,q:"Назовите способы определения должного основного обмена у человека:",o:["по специальным таблицам и формулам","по оценке пищевого рациона","методы прямой калориметрии","методы газового анализа"],c:[0]},
+{i:1368,q:"Увеличение расхода энергии после приёма пищи называется:",o:["усвояемостью пищи","основным обменом","специфическим динамическим действием пищи","изодинамией питательных веществ"],c:[2]},
+{i:1369,q:"Объем энергозатрат у лиц, занимающихся особо тяжелым физическим трудом составляет:",o:["около 2200 ккал/сут","около 7600 ккал/сут","около 4300 ккал/сут","около 3400 ккал/сут"],c:[2]},
+{i:1370,q:"Суточный расход энергии у людей умственного труда составляет:",o:["4200 - 4550ккал","6000 – 6100 ккал","2100-2450 ккал","3800 - 4000 ккал"],c:[2]},
+{i:1371,q:"Валовый обмен у людей тяжелого физического труда и профессиональных спортсменов рассчитывается по формуле:",o:["основной обмен х 1,2","основной обмен х 1,375","основной обмен х 1,755","основной обмен х 1,9","основной обмен х 1,55"],c:[3]},
+{i:1372,q:"Валовый обмен у людей умственного труда рассчитывается по формуле:",o:["основной обмен х 1,375","основной обмен х 1,9","основной обмен х 1,2","основной обмен х 1,755","основной обмен х 1,55"],c:[2]},
+{i:1373,q:"При старении организма основной обмен:",o:["снижается","возрастает","не изменяется"],c:[0]},
+{i:1374,q:"Уровень обмена энергии, определяемый в стандартных условиях называется:",o:["рабочим обменом","валовым обменом","минимальным обменом","основным обменом"],c:[3]},
+{i:1375,q:"Повышение величины основного обмена наблюдается при:",o:["гипофункции щитовидной железы","гипофункции гипофиза","гипофункции половых желез","гиперфункции щитовидной железы"],c:[3]},
+{i:1376,q:"Дыхательный коэффициент при окислении белков равен:",o:["1,5","0,7","0,85","1,0"],c:[2]},
+{i:1377,q:"Дыхательный коэффициент при окислении жиров равен:",o:["0,5","0,7","0,85","1,0"],c:[1]},
+{i:1378,q:"При окислении 1 г глюкозы в организме образуется:",o:["5,9 ккал","4,1 ккал","9,3 ккал"],c:[1]},
+{i:1379,q:"При окислении 1 г жиров в организме образуется:",o:["4,1 ккал","9,3 ккал","5,4 ккал","7,1 ккал"],c:[1]},
+{i:1380,q:"При окислении 1 г белка в калориметрической бомбе выделяется:",o:["5,4 ккал","9,3 ккал","3,75 ккал","4,1 ккал"],c:[0]},
+{i:1381,q:"При окислении 1 г белков в организме образуется:",o:["7,4 ккал","9,3 ккал","5,4 ккал","4,1 ккал"],c:[3]},
+{i:1382,q:"Принцип, на котором основана прямая калориметрия заключается в...",o:["измерении тепла,потребляемого организмом","исследовании газообмена организма","измерение тепла, выделенного организмом в окружающую среду"],c:[2]},
+{i:1383,q:"Конечными продуктами окисления жиров и углеводов в организме являются:",o:["углекислый газ, вода и аммиак","углекислый газ и вода","мочевина, мочевая кислота и креатинин","углекислый газ и аммиак"],c:[1]},
+{i:1384,q:"В каком ответе правильно указаны калорические коэффициенты для: а) белков, б) жиров, в) углеводов?",o:["а – 9,3,б – 4,1, в – 4,1","а - 4,1, б – 9,3, в – 4,1","а – 9,3, б – 9,3, в – 4,1","а – 4,1, б – 4,1, в – 9,3"],c:[1]},
+{i:1385,q:"В каком ответе правильно указаны калорические эквиваленты кислорода для: а) белков, б) жиров, в) углеводов?",o:["а – 9,3, б – 4,1, в – 4,1","а – 9,3, б – 9,3, в – 4,1","а – 4,1, б – 4,1, в – 9,3","а – 4,8, б – 4,7, в – 5,1"],c:[3]},
+{i:1386,q:"У какого животного на 1 кг массы выделится больше тепла?",o:["у слона","у мыши","у собаки","у лошади"],c:[1]},
+{i:1387,q:"Дыхательным коэффициентом называют:",o:["отношение О2 поглощенного к О2 выделенному","отношение О2 выделенного к CO2 поглощенному","отношение CO2 поглощенного к CO2 выделенному","отношение выделенного CO2 к поглощенному О2"],c:[3]},
+{i:1388,q:"Количество тепла, освобождаемое организмом при потреблении 1 л O2 называется:",o:["дыхательным коэффициентом","азотистым коэффициентом","калорическим эквивалентом вещества","калорическим эквивалентом кислорода"],c:[3]},
+{i:1389,q:"Физическая калорическая ценность выше физиологической для:",o:["витаминов","жиров","углеводов","белков"],c:[3]},
+{i:1390,q:"При сгорании белка в калориметре конечными продуктами являются:",o:["вода, мочевина","углекислый газ, вода, азот","углекислый газ, вода","углекислый газ, аммиак"],c:[1]},
+{i:1391,q:"В организме белки окисляются до следующих конечных продуктов:",o:["углекислый газ, вода","углекислый газ, аммиак","вода, мочевина, аммиак","углекислый газ, вода, мочевина"],c:[3]},
+{i:1392,q:"По объемам выделенного CO2 и поглощенного O2 можно определить величину основного обмена методом:",o:["прямой калориметрии","неполного газового анализа","полного газового анализа","химической калориметрии"],c:[2]},
+{i:1393,q:"Правило Рубнера определяет:",o:["образование энергии в зависимости от пола","образование энергии в зависимости от возраста","образование энергии на единицу поверхности тела","образование энергии на единицу массы тела"],c:[2]},
+{i:1394,q:"Для совершения внешней работы используется около:",o:["50-60% от основного обмена","30-40 % суточных энергозатрат","20-30 % суточных энергозатрат","10-20 % суточных энергозатрат"],c:[3]},
+{i:1395,q:"В течение суток в организме взрослого человека образуется АТФ в количестве:",o:["5-10 кг","1-3 кг","50-70 кг","200-250 кг"],c:[2]},
+{i:1396,q:"В условиях основного обмена количество энергии, выделяемое в виде тепла составит:",o:["60% от уровня рабочей прибавки","100% от уровня основного обмена","20% от уровня основного обмена","40% от уровня основного обмена"],c:[1]},
+{i:1397,q:"Для совершения внешней работы организм не может использовать:",o:["энергию химических связей","механическую энергию","электрическую энергию","тепловую энергию"],c:[3]},
+{i:1398,q:"Согласно закону Гесса…",o:["тепловой эффект химического процесса определяется его начальным и конечным состоянием и не зависит от промежуточных стадий","скорость биохимических реакций при росте температуры на 10 градусов увеличивается в 2 и более раз","количество энергии в изолированной системе всегда неизменно","тепловой эффект химического процесса зависит от числа стадий, через которые он проходит"],c:[0]},
+{i:1399,q:"Первичная теплота – это...",o:["тепло, образуемое в организме при совершении работы","тепло на этапе синтеза сложных соединений","тепло, выделяемое в организме на этапе синтеза АТФ","тепло, выделяемое в организме на этапе использования АТФ для работы"],c:[2]},
+{i:1400,q:"Вторичная теплота – это...",o:["тепло, выделяемое в организме на этапе синтеза АТФ","тепло, выделяемое в организме на этапе использования АТФ для работы","тепло на этапе синтеза сложных соединений","тепло, расходуемое в организме на совершение работы"],c:[1]},
+{i:1401,q:"Калория – это…",o:["единица измерения тепла, равна 0,239 джоуля","единица измерения тепла, равна 2,4 джоуля","единица измерения тепла, равная 1 ватт","единица измерения тепла, равна 4,2 джоуля"],c:[3]},
+{i:1402,q:"Количество тепла, выделяемое при сгорании 1 г пищевого вещества в бомбе Бертло, называется:",o:["калорическим эквивалентом кислорода","физиологической калорической ценностью","физической калорической ценностью","дыхательным коэффициентом"],c:[2]},
+{i:1403,q:"У женщин основной обмен в сравнении с мужчинами:",o:["ниже на 10-15 %","ниже на 30-40%","выше на 10-15 %","одинаков"],c:[0]},
+{i:1404,q:"Теплопродукция в организме является следствием...",o:["второго закона термодинамики","закона Гесса","баланса между теплопродукцией и теплоотдачей","правила Рубнера"],c:[0]},
+{i:1405,q:"Какая пища имеет наиболее выраженное специфическое динамическое действие?",o:["жирная","углеводная","смешанная","белковая"],c:[3]},
+{i:1406,q:"Величина теплопродукции после приема углеводной пищи:",o:["увеличивается на 10-20 %","не изменяется","уменьшается на 10-20 %","увеличивается на 30-40 %"],c:[0]},
+{i:1407,q:"Согласно правилу Вант-Гоффа-Аррениуса…",o:["количество энергии, выделяемой при утилизации веществ, зависит от начальных и конечных продуктов","тепловой эффект химического процесса определяется его начальным и конечным состоянием","скорость биохимических реакций при увеличении температуры на 10 градусов, возрастает в 2-3 раза","количество энергии в изолированной системе всегда неизменно"],c:[2]},
+{i:1408,q:"Величина теплопродукции после приема белковой пищи:",o:["увеличивается на 30-40 %","не изменяется","увеличивается на 10-20%","уменьшается на 10-20%"],c:[0]},
+{i:1409,q:"Величина основного обмена у среднестатического мужчины составляет:",o:["1 ккал/кг/час","2 ккал/кг/час","10 ккал/кг/час","3 ккал/кг/час"],c:[0]},
+{i:1410,q:"Какое вещество является универсальным макроэргом в организме?",o:["коэнзим А","аденозинтрифосфат","сукцинат","аденозиндифосфат","пируват"],c:[1]}
+]},t7:{n:"7. Терморегуляция",q:[
+{i:1411,q:"Животные, у которых температура тела существенно зависит от температуры окружающей среды, называются:",o:["пойкилотермными","гомойотермными","эндотермными","гетеротермными"],c:[0]},
+{i:1412,q:"Животные, у которых температура тела практически не зависит от температуры окружающей среды, называются:",o:["гетеротермными","пойкилотермными","экзотермными","гомойотермными"],c:[3]},
+{i:1413,q:"При раздражении задних ядер гипоталамуса интенсивность обменных процессов...",o:["не изменится","возрастает","снижается"],c:[1]},
+{i:1414,q:"Наиболее низкая температура ядра у человека наблюдается в следующее время суток:",o:["16 -18 час","10 -12 час","4 -5 час","12 -14 час"],c:[2]},
+{i:1415,q:"Укажите части тела с наиболее стабильной температурой:",o:["прямая кишка","подмышечная область","пальцы рук","подъязычная область"],c:[0,1,3]},
+{i:1416,q:"Самая низкая температура кожных покровов у человека наблюдается в области:",o:["груди","пальцев ног и рук","спины","шеи"],c:[1]},
+{i:1417,q:"Повышение температуры тела выше 370С называется:",o:["гипертермией","гипотермией","изотермией","гетеротермией"],c:[0]},
+{i:1418,q:"Процессы образования тепла в организме называются:",o:["теплостабилизацией","теплопродукцией","перераспределением тепла","теплоотдачей"],c:[1]},
+{i:1419,q:"Процесс отдачи тепла с помощью излучения относится к:",o:["химической терморегуляции","метаболической терморегуляции","эндотермической терморегуляции","физической терморегуляции"],c:[3]},
+{i:1420,q:"Отдача тепла организмом осуществляется путем:",o:["испарения","теплопроведения","конвекции","изменения основного обмена","теплоизлучения"],c:[0,1,2,4]},
+{i:1421,q:"Несократительный термогенез включает следующие процессы:",o:["клеточное дыхание","мышечную дрожь","окисление жирных кислот в буром жире","изменение позы"],c:[0,2]},
+{i:1422,q:"Сократительный термогенез включает следующие процессы:",o:["мышечную дрожь","окисление жирных кислот в буром жире","повышение тонуса скелетной мускулатуры","произвольное сокращение мышц"],c:[0,2,3]},
+{i:1423,q:"Центр терморегуляции находится:",o:["в гипоталамусе","в таламусе","в продолговатом мозге","в коре больших полушарий"],c:[0]},
+{i:1424,q:"При низкой температуре окружающей среды теплоотдача у гомойотермных животных:",o:["не изменится","уменьшится","сперва уменьшится, потом увеличится","увеличится"],c:[1]},
+{i:1425,q:"Симпатическая нервная система участвует в терморегуляции благодаря:",o:["изменению диаметра сосудов кожи","снижению секреции в полости рта","гипогликемическому действию","усилению окислительных процессов в тканях"],c:[0,3]},
+{i:1426,q:"Укажите основные места образования тепла в организме:",o:["скелетные мышцы","кожа","легкие","печень"],c:[0,3]},
+{i:1427,q:"Центр теплоотдачи расположен:",o:["в ретикулярной формации","в передних ядрах гипоталамуса","в задних ядрах гипоталамуса","в продолговатом мозге"],c:[1]},
+{i:1428,q:"Центр теплопродукции расположен:",o:["в продолговатом мозге","в задних ядрах гипоталамуса","в передних ядрах гипоталамуса","в подкорковых ядрах"],c:[1]},
+{i:1429,q:"В условиях теплового стимула, границы теплового ядра тела:",o:["уменьшаются","не изменяются","сначала увеличиваются, затем уменьшаются","увеличиваются"],c:[3]},
+{i:1430,q:"В условиях холодового стимула, кровоток термической оболочки тела является:",o:["юкстакапиллярным","сначала транскапиллярным, затем юкстакапиллярным","не изменяется","транскапиллярным"],c:[0]},
+{i:1431,q:"При комнатной температуре теплооотдача у человека осуществляется преимущественно за счет...",o:["конвекции","теплопередачи","излучения","испарения"],c:[2]},
+{i:1432,q:"При адаптации к условиям холода просвет сосудов кожи и внутренних органов у человека:",o:["кожи – увеличится, внутренних органов – увеличится","кожи – уменьшится, внутренних органов – уменьшится","кожи – уменьшится, внутренних органов – увеличится","кожи – увеличится, внутренних органов – уменьшится"],c:[2]},
+{i:1433,q:"Максимальная температура ядра тела человека наблюдается в следующее время суток:",o:["10-12 ч","16-20 ч","12-14 ч","22-24 ч"],c:[1]},
+{i:1434,q:"У гомойотермных организмов при адаптации к высокой температуре окружающей среды...",o:["теплопродукция повышается, теплоотдача понижается","теплопродукция понижается, теплоотдача понижается","теплопродукция понижается, теплоотдача повышается","теплопродукция повышается, теплоотдача повышается"],c:[2]},
+{i:1435,q:"Укажите приспособительные реакции при действии на человека низкой температуры окружающей среды:",o:["централизация кровотока","повышение тонуса скелетных мышц","уменьшение теплоотдачи","произвольная мышечная активность","гиподинамия"],c:[0,1,2,3]},
+{i:1436,q:"При понижении температуры окружающей среды интенсивность основного обмена у человека:",o:["уменьшается","не изменяется","увеличивается"],c:[2]},
+{i:1437,q:"В жаркую погоду принимать пищу с высоким содержанием белка нецелесообразно, поскольку...",o:["затрудняется испарение жидкости","специфическое динамическое действие пищи усиливает теплопродукцию","усиливается конвекция","специфически-динамическое действие пищи усиливает теплопроведение"],c:[1]},
+{i:1438,q:"Диапазон изменений температуры тела человека, совместимый с жизнью, составляет...",o:["34,5-420С","25-38,50С","30-45,50С"],c:[0]},
+{i:1439,q:"Верхний предел температуры тела человека составляет:",o:["410С","180С","450С","420С"],c:[3]},
+{i:1440,q:"Комфортной температурой окружающей среды для легко одетого человека при влажности воздуха 50% является:",o:["18-200С","22-240С","16-180С","26-280С"],c:[0]},
+{i:1441,q:"При одной и той же температуре окружающей среды ощущение холода нарастает пропорционально влажности воздуха, поскольку...",o:["усиливается конвекция","повышается теплопроводность воздуха","ухудшается испарение жидкости","усиливается испарение жидкости"],c:[1]},
+{i:1442,q:"Теплоотдача у человека, находящегося в холодной воде, осуществляется преимущественно путем:",o:["излучения","испарения","теплопроведения","мышечной дрожи"],c:[2]},
+{i:1443,q:"Человек, находящийся на морозе в состоянии алкогольного опьянения, особенно подвержен угрозе переохлаждения поскольку:",o:["снижается чувствительность терморецепторов к холоду","расширяются периферические сосуды","нарушается работа центров терморегуляции","суживаются периферические сосуды"],c:[0,1,2]},
+{i:1444,q:"В синтетической одежде жара переносится значительно тяжелей, чем в хлопчатобумажной, так как ухудшаются условия для…",o:["активации мышечной дрожи","теплопродукции","излучения","конвекции и испарения пота"],c:[3]},
+{i:1445,q:"Усиление потоотделения не приводит к увеличению теплоотдачи при:",o:["очень низкой влажности","образовании большого количества пота","очень высокой влажности","образовании высококонцентрированного пота"],c:[2]},
+{i:1446,q:"Количество тепла, отдаваемого организмом путем излучения при комнатной температуре составляет около...",o:["46%","66%","26%","30%"],c:[1]},
+{i:1447,q:"При погружении под воду возникает опасность переохлаждения, так как...",o:["теплопроводность воды больше, а теплоемкость меньше, чем воздуха","теплоемкость и теплопроводность воды меньше, чем воздуха","теплопроводность и теплоемкость воды больше, чем воздуха","теплопроводность воды меньше, а теплоемкость больше, чем воздуха"],c:[2]},
+{i:1448,q:"В сырую и ветреную погоду...",o:["понижается уровень АД","усиливается электропроводимость нервной и мышечной ткани","усиливается потоотделение","усиливается теплопроведение и конвекция","понижается адаптация организма"],c:[3]},
+{i:1449,q:"При температуре окружающей среды 400C и нормальной влажности основным способом теплоотдачи у человека является:",o:["излучение","испарение","теплопроведение","конвекция","все ответы верны"],c:[1]},
+{i:1450,q:"Гормон щитовидной железы тироксин:",o:["активирует тканевое дыхание","уменьшает разобщение окислительного фосфорилирования и тканевого дыхания","увеличивает разобщение окислительного фосфорилирования и тканевого дыхания","тормозит тканевое дыхание"],c:[2]},
+{i:1451,q:"В условиях сауны основным видом теплоотдачи является:",o:["испарение","теплопроведение","конвекция","излучение"],c:[0]},
+{i:1452,q:"Подкожная жировая клетчатка в связи с малой теплопроводностью жира...",o:["препятствует теплоотдаче","способствует теплоотдаче","уменьшает теплопродукцию","не имеет отношения к теплоотдаче"],c:[0]},
+{i:1453,q:"Максимальное количество секрета потовых желез составляет в сутки...",o:["до 20л","до 5л","до 10л","до 30л"],c:[2]},
+{i:1454,q:"Количество тепла, выделяемое из организма через кожу, составляет около:",o:["40%","80%","100%","20%","60%"],c:[1]},
+{i:1455,q:"Максимальный вклад в теплопродукцию в покое вносит:",o:["скелетные мышцы","органы грудной полости","печень","кожа и подкожная клетчатка"],c:[2]},
+{i:1456,q:"Бурый жир обеспечивает:",o:["мобилизацию гликогена","выделение тепла за счет несократительного термогенеза","выделение тепла за счет сократительного термогенеза","синтез АТФ"],c:[1]}
+]}};
+
+        // --- ОБРАБОТКА ДАННЫХ ---
+        var topicData = {};
+        var allQuestionsMap = {}; 
+        for (var key in D) {
+            topicData[key] = {
+                name: D[key].n,
+                questions: D[key].q.map(function(item) {
+                    var qObj = {
+                        id: item.i.toString(),
+                        q: item.q,
+                        opts: item.o,
+                        correct: item.c
+                    };
+                    allQuestionsMap[qObj.id] = Object.assign({}, qObj, { topic: D[key].n });
+                    return qObj;
+                })
+            };
+        }
+
+        // --- ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ---
+        var activeQuestions = [];
+        var currentIndex = 0;
+        var userAnswers = {}; 
+        var currentMode = 'default';
+        
+        var KEY_MAIN = 'physio_v3_progress';
+        var KEY_ERRORS = 'physio_v3_errors';
+
+        // --- DOM ЭЛЕМЕНТЫ ---
+        var screens = {
+            start: document.getElementById('start-screen'),
+            quiz: document.getElementById('quiz-screen'),
+            result: document.getElementById('result-screen')
+        };
+        var resumeBtn = document.getElementById('resume-block');
+        var mistakesBtnStart = document.getElementById('mistakes-btn-start');
+        var mistakesBtnEnd = document.getElementById('mistakes-btn-end');
+        var mistakesCountEl = document.getElementById('mistakes-count');
+        
+        var quizFooter = document.getElementById('quiz-footer');
+        var cardContainer = document.getElementById('question-card');
+        var quizContentWrapper = document.getElementById('quiz-content'); // Для анимации смены контента
+        var qIdEl = document.getElementById('q-id-display');
+        var qTextEl = document.getElementById('q-text');
+        var optionsList = document.getElementById('options-list');
+        var mainBtn = document.getElementById('main-btn');
+        var prevBtn = document.getElementById('prev-btn');
+        var nextBtn = document.getElementById('next-btn');
+        var themeToggleBtns = document.querySelectorAll('button.theme-toggle'); 
+        var progressBarFill = document.getElementById('progress-bar');
+        var progressText = document.getElementById('progress-text');
+        var modeLabel = document.getElementById('mode-label');
+        var topicListEl = document.getElementById('topic-list');
+
+        // --- ИНИЦИАЛИЗАЦИЯ ---
+        document.addEventListener('DOMContentLoaded', function() {
+            // Очистка при загрузке страницы, чтобы сбрасывать прогресс
+            // localStorage.removeItem(KEY_MAIN);
+            // localStorage.removeItem(KEY_ERRORS);
+            
+            loadTheme();
+            populateTopics();
+            checkStorageForResume();
+            themeToggleBtns.forEach(function(btn) { btn.onclick = toggleTheme; });
+        });
+        
+        function populateTopics() {
+            for (var key in topicData) {
+                var topic = topicData[key];
+                var label = document.createElement('label');
+                label.className = 'topic-choice';
+                label.innerHTML = `
+                    <input type="checkbox" class="topic-checkbox" data-topic-key="${key}" checked>
+                    <div style="flex:1">${topic.name}</div>
+                    <span style="font-size: 0.8em; opacity: 0.6; font-weight: 500;">${topic.questions.length}</span>
+                `;
+                topicListEl.appendChild(label);
             }
-        ];
-
-        let currentQuestionIndex = 0;
-        let score = 0;
-        let isOptionSelected = false;
-
-        // Элементы DOM
-        const startScreen = document.getElementById('start-screen');
-        const quizScreen = document.getElementById('quiz-screen');
-        const resultScreen = document.getElementById('result-screen');
-        
-        const questionCounter = document.getElementById('question-counter');
-        const scoreDisplay = document.getElementById('score-display');
-        const progressBar = document.getElementById('progress-bar');
-        const questionText = document.getElementById('question-text');
-        const optionsContainer = document.getElementById('options-container');
-        const nextBtn = document.getElementById('next-btn');
-        
-        const explanationBox = document.getElementById('explanation-box');
-        const explanationIcon = document.getElementById('explanation-icon');
-        const explanationTitle = document.getElementById('explanation-title');
-        const explanationText = document.getElementById('explanation-text');
-
-        function startQuiz() {
-            startScreen.classList.add('hidden');
-            quizScreen.classList.remove('hidden');
-            currentQuestionIndex = 0;
-            score = 0;
-            loadQuestion();
         }
-
-        function loadQuestion() {
-            isOptionSelected = false;
-            const currentQuestion = questions[currentQuestionIndex];
-            
-            // Обновление UI
-            questionCounter.innerText = `Вопрос ${currentQuestionIndex + 1}/${questions.length}`;
-            scoreDisplay.innerText = `Счет: ${score}`;
-            progressBar.style.width = `${((currentQuestionIndex) / questions.length) * 100}%`;
-            
-            questionText.innerText = currentQuestion.question;
-            
-            // Очистка предыдущих вариантов
-            optionsContainer.innerHTML = '';
-            explanationBox.classList.add('hidden');
-            nextBtn.classList.add('hidden');
-
-            // Создание кнопок вариантов
-            currentQuestion.options.forEach((option, index) => {
-                const btn = document.createElement('button');
-                btn.className = 'option-btn w-full text-left p-4 bg-slate-800 border border-slate-600 rounded-xl hover:bg-slate-700 font-medium leading-tight';
-                btn.innerText = option;
-                btn.onclick = () => selectOption(index, btn);
-                optionsContainer.appendChild(btn);
-            });
-        }
-
-        function selectOption(selectedIndex, selectedBtn) {
-            if (isOptionSelected) return;
-            isOptionSelected = true;
-
-            const currentQuestion = questions[currentQuestionIndex];
-            const isCorrect = selectedIndex === currentQuestion.correct;
-            const allButtons = optionsContainer.querySelectorAll('button');
-
-            // Блокируем все кнопки и показываем правильный ответ
-            allButtons.forEach((btn, index) => {
-                btn.classList.add('disabled-btn');
+        
+        function checkStorageForResume() {
+            try {
+                var savedMain = JSON.parse(localStorage.getItem(KEY_MAIN));
+                if (savedMain && savedMain.questions && savedMain.questions.length > 0) {
+                     resumeBtn.style.display = 'block';
+                } else {
+                    resumeBtn.style.display = 'none';
+                }
                 
-                if (index === currentQuestion.correct) {
-                    btn.classList.add('correct-answer');
-                    btn.classList.remove('disabled-btn'); // Оставляем правильный ярким
+                var errorIds = JSON.parse(localStorage.getItem(KEY_ERRORS)) || [];
+                if (errorIds.length > 0) {
+                    mistakesBtnStart.style.display = 'flex';
+                    mistakesCountEl.textContent = errorIds.length;
+                } else {
+                    mistakesBtnStart.style.display = 'none';
+                }
+            } catch (e) {
+                console.error("Storage error, clearing", e);
+                localStorage.removeItem(KEY_MAIN);
+                localStorage.removeItem(KEY_ERRORS);
+            }
+        }
+
+        function toggleSelectAll(button) {
+            var checkboxes = document.querySelectorAll('.topic-checkbox');
+            var allSelected = Array.from(checkboxes).every(function(cb) { return cb.checked; });
+            checkboxes.forEach(function(cb) { cb.checked = !allSelected; });
+            button.textContent = allSelected ? "Выбрать все" : "Снять выделение";
+        }
+
+        // --- ЛОГИКА ТЕМЫ ---
+        function toggleTheme() {
+            var currentTheme = document.body.getAttribute('data-theme');
+            var newTheme = (currentTheme === 'dark') ? 'light' : 'dark';
+            if (newTheme === 'light') {
+                document.body.removeAttribute('data-theme');
+            } else {
+                document.body.setAttribute('data-theme', newTheme);
+            }
+            localStorage.setItem('physio_theme', newTheme);
+            document.querySelectorAll('.theme-toggle i').forEach(function(btn) {
+                var icon = btn.classList;
+                if (icon.contains('fa-moon') || icon.contains('fa-sun')) {
+                    icon.remove(newTheme === 'dark' ? 'fa-moon' : 'fa-sun');
+                    icon.add(newTheme === 'dark' ? 'fa-sun' : 'fa-moon');
                 }
             });
+        }
 
-            // Если ответил неверно, красим выбранную в красный
-            if (!isCorrect) {
-                selectedBtn.classList.add('wrong-answer');
-                selectedBtn.classList.remove('disabled-btn');
+        function loadTheme() {
+            var theme = localStorage.getItem('physio_theme') || 'light';
+            if (theme === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
             } else {
-                score++;
-                scoreDisplay.innerText = `Счет: ${score}`;
+                document.body.removeAttribute('data-theme');
             }
+        }
+        
+        function goHome() {
+            if (currentMode === 'main') {
+                saveMainProgress(); 
+            }
+            switchScreen('start');
+            checkStorageForResume(); 
+        }
 
-            // Показ объяснения
-            showExplanation(isCorrect, currentQuestion.explanation);
+        // --- ЛОГИКА ЗАПУСКА ТЕСТА ---
+        function startQuiz(mode) {
+            currentMode = mode;
+            userAnswers = {};
+            activeQuestions = [];
+            currentIndex = 0;
             
-            // Показ кнопки "Следующий"
-            nextBtn.classList.remove('hidden');
-            
-            // Прокрутка вниз к объяснению/кнопке на мобилках
-            setTimeout(() => {
-                quizScreen.scrollTo({
-                    top: quizScreen.scrollHeight,
-                    behavior: 'smooth'
+            if (mode === 'resume') {
+                try {
+                    var savedData = JSON.parse(localStorage.getItem(KEY_MAIN));
+                    if (savedData) {
+                        currentMode = 'main';
+                        activeQuestions = savedData.questions;
+                        currentIndex = savedData.index;
+                        userAnswers = savedData.answers || {};
+                    } else {
+                        alert("Нет сохраненной игры");
+                        return;
+                    }
+                } catch(e) {
+                    localStorage.removeItem(KEY_MAIN);
+                    alert("Ошибка сохранения. Начните заново.");
+                    return;
+                }
+            } 
+            else if (mode === 'mistakes') {
+                var errorIds = JSON.parse(localStorage.getItem(KEY_ERRORS)) || [];
+                if (errorIds.length === 0) {
+                    alert("Ошибок пока нет!");
+                    return;
+                }
+                errorIds.forEach(function(id) {
+                    if (allQuestionsMap[id]) activeQuestions.push(allQuestionsMap[id]);
                 });
-            }, 100);
+            } 
+            else {
+                currentMode = 'main';
+                var selectedKeys = Array.from(document.querySelectorAll('.topic-checkbox:checked')).map(function(cb) { return cb.dataset.topicKey; });
+                if (selectedKeys.length === 0) { alert("Выберите хотя бы одну тему!"); return; }
+
+                selectedKeys.forEach(function(key) {
+                    topicData[key].questions.forEach(function(q) {
+                        // Клонирование объекта
+                        var qCopy = JSON.parse(JSON.stringify(q));
+                        qCopy.topic = topicData[key].name;
+                        activeQuestions.push(qCopy);
+                    });
+                });
+                
+                if (activeQuestions.length === 0) { alert("Нет вопросов."); return; }
+
+                if (mode === 'shuffle') {
+                    shuffleArray(activeQuestions);
+                    activeQuestions.forEach(function(q) {
+                        var correctOriginalTexts = q.correct.map(function(idx) { return q.opts[idx]; });
+                        shuffleArray(q.opts);
+                        q.correct = correctOriginalTexts.map(function(text) { return q.opts.findIndex(function(opt) { return opt === text; }); });
+                    });
+                }
+                localStorage.removeItem(KEY_MAIN);
+            }
+
+            switchScreen('quiz');
+            renderQuestion(true);
+        }
+        
+        // --- РЕНДЕР ВОПРОСА ---
+        function renderQuestion(isFirstLoad) {
+            if (typeof isFirstLoad === 'undefined') isFirstLoad = false;
+            var q = activeQuestions[currentIndex];
+            if (!q) return;
+
+            if (!userAnswers[q.id]) {
+                userAnswers[q.id] = { selected: [], isSubmitted: false, isCorrect: false };
+            }
+            var state = userAnswers[q.id];
+
+            // Обновляем прогресс бар
+            var progressPercent = ((currentIndex + 1) / activeQuestions.length) * 100;
+            progressBarFill.style.width = progressPercent + "%";
+            
+            // ИЗМЕНЕНИЕ: Показываем реальный номер вопроса из сборника
+            progressText.textContent = "№ " + q.id;
+            
+            modeLabel.textContent = (currentMode === 'mistakes') ? 'ОШИБКИ' : 'ТЕСТ';
+            
+            qIdEl.textContent = q.topic; 
+            qTextEl.textContent = q.q;
+
+            // Анимация входа
+            quizContentWrapper.classList.remove('anim-slide-in');
+            if (!isFirstLoad) {
+                // Трюк для перезапуска анимации
+                void quizContentWrapper.offsetWidth; 
+                quizContentWrapper.classList.add('anim-slide-in');
+            }
+
+            optionsList.innerHTML = '';
+            var selectedSet = new Set(state.selected);
+
+            q.opts.forEach(function(optText, idx) {
+                var div = document.createElement('div');
+                div.className = 'option';
+                div.innerHTML = '<div class="option-marker"></div><div class="option-text">' + optText + '</div>';
+                var marker = div.querySelector('.option-marker');
+
+                if (state.isSubmitted) {
+                    div.classList.add('disabled');
+                    var isCorrectOption = q.correct.includes(idx);
+                    var isSelected = selectedSet.has(idx);
+
+                    if (isCorrectOption) { 
+                        div.classList.add('correct'); 
+                        marker.innerHTML = '<i class="fas fa-check"></i>'; 
+                    }
+                    else if (isSelected) { 
+                        div.classList.add('incorrect'); 
+                        marker.innerHTML = '<i class="fas fa-times"></i>'; 
+                    }
+                    
+                    if (isCorrectOption && !isSelected) { div.classList.add('missed'); }
+                } else {
+                    if (selectedSet.has(idx)) { 
+                        div.classList.add('selected'); 
+                        marker.innerHTML = '<i class="fas fa-check"></i>'; 
+                    }
+                    div.onclick = function() { toggleOption(q.id, idx); };
+                }
+                optionsList.appendChild(div);
+            });
+            
+            updateFooter(state);
+            if (currentMode === 'main') saveMainProgress();
         }
 
-        function showExplanation(isCorrect, text) {
-            explanationBox.classList.remove('hidden');
+        function toggleOption(qId, idx) {
+            var state = userAnswers[qId];
+            if (state.isSubmitted) return;
             
-            // Сброс классов цвета
-            explanationBox.className = 'mt-6 p-4 border rounded-xl explanation-enter ' + 
-                                     (isCorrect ? 'bg-emerald-900/30 border-emerald-700' : 'bg-rose-900/30 border-rose-700');
+            var selectedSet = new Set(state.selected);
+            if (selectedSet.has(idx)) selectedSet.delete(idx);
+            else selectedSet.add(idx);
             
-            // Иконка
-            if (isCorrect) {
-                explanationIcon.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
-                explanationTitle.innerText = "Абсолютно верно!";
-                explanationTitle.className = "font-bold text-sm mb-1 text-emerald-400";
+            state.selected = Array.from(selectedSet);
+            
+            var options = document.querySelectorAll('.option');
+            var opt = options[idx];
+            if (opt) {
+                if (selectedSet.has(idx)) {
+                    opt.classList.add('selected');
+                    opt.querySelector('.option-marker').innerHTML = '<i class="fas fa-check"></i>';
+                } else {
+                    opt.classList.remove('selected');
+                    opt.querySelector('.option-marker').innerHTML = '';
+                }
+            }
+            updateFooter(state);
+        }
+
+        // --- ЛОГИКА ФУТЕРА ---
+        function updateFooter(state) {
+            prevBtn.disabled = (currentIndex === 0);
+            nextBtn.disabled = (currentIndex === activeQuestions.length - 1);
+            
+            // Сброс стилей кнопки действия
+            mainBtn.className = 'action-btn';
+            
+            if (state.isSubmitted) {
+                if (currentIndex === activeQuestions.length - 1) {
+                    mainBtn.textContent = "Завершить";
+                } else {
+                    mainBtn.textContent = "Далее";
+                }
+                mainBtn.disabled = false;
+                
+                if(state.isCorrect) mainBtn.classList.add('correct');
+                else mainBtn.classList.add('incorrect');
+                
             } else {
-                explanationIcon.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
-                explanationTitle.innerText = "Ошибка!";
-                explanationTitle.className = "font-bold text-sm mb-1 text-rose-400";
+                mainBtn.textContent = "Ответить";
+                mainBtn.disabled = (state.selected.length === 0);
+            }
+        }
+        
+        function handleMainClick() {
+            var q = activeQuestions[currentIndex];
+            var state = userAnswers[q.id];
+            
+            if (!state.isSubmitted) {
+                submitAnswer(q, state);
+            } else {
+                if (currentIndex < activeQuestions.length - 1) {
+                    nextQ();
+                } else {
+                    finishQuiz();
+                }
+            }
+        }
+
+        function submitAnswer(q, state) {
+            state.isSubmitted = true;
+            
+            var userArr = state.selected.slice().sort();
+            var correctArr = q.correct.slice().sort();
+            state.isCorrect = (JSON.stringify(userArr) === JSON.stringify(correctArr));
+            
+            // Анимация тряски при ошибке
+            if (!state.isCorrect) {
+                 var card = document.getElementById('question-card');
+                 card.classList.remove('anim-shake');
+                 void card.offsetWidth; 
+                 card.classList.add('anim-shake');
             }
             
-            explanationText.innerText = text;
+            var globalErrors = JSON.parse(localStorage.getItem(KEY_ERRORS)) || [];
+            if (!state.isCorrect) {
+                if (!globalErrors.includes(q.id)) {
+                    globalErrors.push(q.id);
+                }
+            } else {
+                if (currentMode === 'mistakes') {
+                      globalErrors = globalErrors.filter(function(id) { return id !== q.id; });
+                }
+            }
+            localStorage.setItem(KEY_ERRORS, JSON.stringify(globalErrors));
+
+            if (currentMode === 'main') saveMainProgress();
+            renderQuestion(false);
         }
 
-        function nextQuestion() {
-            currentQuestionIndex++;
-            if (currentQuestionIndex < questions.length) {
-                loadQuestion();
-            } else {
-                showResults();
+        function nextQ() {
+            if (currentIndex < activeQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion(false);
+            }
+        }
+        function prevQ() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion(false);
             }
         }
 
-        function showResults() {
-            quizScreen.classList.add('hidden');
-            resultScreen.classList.remove('hidden');
+        function saveMainProgress() {
+            var progress = {
+                index: currentIndex,
+                questions: activeQuestions,
+                answers: userAnswers
+            };
+            localStorage.setItem(KEY_MAIN, JSON.stringify(progress));
+        }
+
+        function finishQuiz() {
+            var correctCount = 0;
+            activeQuestions.forEach(function(q) {
+                if(userAnswers[q.id] && userAnswers[q.id].isCorrect) { correctCount++; }
+            });
+
+            var total = activeQuestions.length;
+            var percent = Math.round((correctCount / total) * 100);
+
+            document.getElementById('final-score').textContent = percent + "%";
+            document.getElementById('correct-val').textContent = correctCount;
+            document.getElementById('error-val').textContent = total - correctCount;
+
+            var title = document.getElementById('result-title');
+            if (percent === 100) title.textContent = "Идеально!";
+            else if (percent >= 80) title.textContent = "Отлично!";
+            else if (percent >= 50) title.textContent = "Неплохо!";
+            else title.textContent = "Стоит повторить";
+
+            if (currentMode === 'main') {
+                localStorage.removeItem(KEY_MAIN);
+            }
             
-            document.getElementById('final-score').innerText = score;
-            
-            const messageEl = document.getElementById('result-message');
-            const emojiEl = document.getElementById('result-emoji');
-            
-            if (score === 30) {
-                emojiEl.innerText = "👑";
-                messageEl.innerText = "Идеально! Ты готовый преподаватель кафедры. Тебя не завалить никакими телельцами Сиватта и Дресслерами. Удачи на коллке!";
-            } else if (score >= 25) {
-                emojiEl.innerText = "🔥";
-                messageEl.innerText = "Отличная база! Мелкие ошибки есть, но каркас железный. Сдашь уверенно на 4-5.";
-            } else if (score >= 15) {
-                emojiEl.innerText = "👍";
-                messageEl.innerText = "Нормально, жить будешь. Но советую пройти тест еще раз, чтобы дожать стоматологические маркеры до автоматизма.";
+            var globalErrors = JSON.parse(localStorage.getItem(KEY_ERRORS)) || [];
+            if (globalErrors.length > 0) {
+                mistakesBtnEnd.style.display = 'flex';
             } else {
-                emojiEl.innerText = "☠️";
-                messageEl.innerText = "Внимание: угроза некроза мозга! Теория пока плавает. Пройди тест еще пару раз в метро, читай объяснения, и всё уляжется.";
+                mistakesBtnEnd.style.display = 'none';
+            }
+
+            switchScreen('result');
+        }
+
+        function switchScreen(screenName) {
+            Object.values(screens).forEach(function(s) { s.classList.remove('active'); });
+            screens[screenName].classList.add('active');
+            
+            // Показываем футер только в тесте, и с небольшой задержкой для анимации
+            if (screenName === 'quiz') {
+                quizFooter.style.display = 'flex';
+                quizFooter.style.opacity = '0';
+                setTimeout(function(){ quizFooter.style.opacity = '1'; }, 100);
+            } else {
+                quizFooter.style.display = 'none';
             }
         }
 
-        function restartQuiz() {
-            resultScreen.classList.add('hidden');
-            startQuiz();
+        function shuffleArray(array) {
+            for (var i = array.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var temp = array[i];
+                array[i] = array[j];
+                array[j] = temp;
+            }
         }
+        
+        document.addEventListener('keydown', function(e) {
+            if (screens.quiz.classList.contains('active')) {
+                if (e.key === 'ArrowRight') nextBtn.click();
+                if (e.key === 'ArrowLeft') prevBtn.click();
+                if (e.key === 'Enter') mainBtn.click();
+            }
+        });
+        
     </script>
 </body>
 </html>
